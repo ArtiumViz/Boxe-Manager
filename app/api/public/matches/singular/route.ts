@@ -1,104 +1,103 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
-import { headers } from "next/headers"
 
-export async function GET(request: Request, { params }: { params: { id: string } }) {
+export const dynamic = 'force-dynamic';
+
+export async function GET(request: Request) {
   try {
-    // First try to find by ID
-    let eventDay = await db.eventDay.findUnique({
-      where: { id: params.id },
-      include: {
-        matches: true,
-      },
-    })
+    // Get today's date at midnight
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
 
-    // If not found by ID, try to find by slug (broadcaster-date)
-    if (!eventDay) {
-      const [broadcaster, dateStr] = params.id.split("-")
-      if (broadcaster && dateStr) {
-        const date = new Date(dateStr)
-        eventDay = await db.eventDay.findFirst({
-          where: {
-            AND: [
-              { broadcaster: broadcaster.toUpperCase() },
-              {
-                date: {
-                  gte: date,
-                  lt: new Date(new Date(date).setDate(date.getDate() + 1)),
-                },
-              },
-            ],
-          },
-          include: {
-            matches: true,
-          },
-        })
-      }
-    }
-
-    if (!eventDay) {
-      return NextResponse.json({ error: "Event day not found" }, { status: 404 })
-    }
-
-    // Get base URL from request headers
-    const headersList = headers()
-    const host = headersList.get("host") || ""
-    const protocol = process.env.NODE_ENV === "production" ? "https" : "http"
-    const baseUrl = `${protocol}://${host}`
-
-    // Format matches for Singular.Live
-    const matchesObject: Record<string, any> = {}
-
-    eventDay.matches.forEach((match) => {
-      matchesObject[match.name] = {
-        tipoGara: match.tipoGara,
-        nomeCampionato: match.nomeCampionato,
-        nomePL1: match.nomePL1,
-        recordPL1: match.recordPL1,
-        cittaPL1: match.cittaPL1,
-        nazionalitaPL1: match.nazionalitaPL1,
-        svgPL1: match.svgPL1,
-        etàPL1: match.etàPL1,
-        pesoPL1: match.pesoPL1,
-        altezzaPL1: match.altezzaPL1,
-        fotoPL1: match.fotoPL1 ? `${baseUrl}/api/public/images/${match.name}/PL1` : "",
-        nomePL2: match.nomePL2,
-        recordPL2: match.recordPL2,
-        cittaPL2: match.cittaPL2,
-        nazionalitaPL2: match.nazionalitaPL2,
-        svgPL2: match.svgPL2,
-        etàPL2: match.etàPL2,
-        pesoPL2: match.pesoPL2,
-        altezzaPL2: match.altezzaPL2,
-        fotoPL2: match.fotoPL2 ? `${baseUrl}/api/public/images/${match.name}/PL2` : "",
-      }
-    })
-
-    // Return the formatted data with event details
-    const response = `const CompetitionsLookupTable = ${JSON.stringify(
-        {
-          eventDetails: {
-            date: eventDay.date,
-            location: eventDay.location,
-            broadcaster: eventDay.broadcaster,
-          },
-          matches: matchesObject,
+    // Find all event days with matches
+    const eventDays = await db.eventDay.findMany({
+      where: {
+        date: {
+          gte: today,
         },
-        null,
-        2,
-    )}`
-
-    return new NextResponse(response, {
-      headers: {
-        "Content-Type": "application/javascript",
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type",
+      },
+      include: {
+        matches: {
+          orderBy: {
+            time: "asc",
+          },
+        },
+      },
+      orderBy: {
+        date: "asc",
       },
     })
+
+    if (!eventDays || eventDays.length === 0) {
+      return NextResponse.json({})
+    }
+
+    // Determine the base URL for image URLs
+    let baseUrl = ""
+    if (typeof process.env.VERCEL_URL !== "undefined") {
+      // Vercel deployment
+      baseUrl = `https://${process.env.VERCEL_URL}`
+    } else if (typeof process.env.NEXT_PUBLIC_APP_URL !== "undefined") {
+      // Custom environment variable
+      baseUrl = process.env.NEXT_PUBLIC_APP_URL
+    } else {
+      // Fallback to localhost in development
+      baseUrl = process.env.NODE_ENV === "production" ? "" : "http://localhost:3000"
+    }
+
+    // Format data for Singular.Live (lookup table format)
+    const matchesData: Record<string, any> = {}
+
+    // Loop through event days and matches
+    eventDays.forEach((eventDay) => {
+      // Add matches for this event
+      eventDay.matches.forEach((match) => {
+        // Skip matches with no name
+        if (!match.name) return
+
+        // Helper function to ensure complete URLs
+        const getFullUrl = (url: string | null | undefined) => {
+          if (!url) return ""
+          if (url.startsWith("http://") || url.startsWith("https://")) return url
+          return `${baseUrl}${url.startsWith("/") ? "" : "/"}${url}`
+        }
+
+        matchesData[match.name] = {
+          id: match.id,
+          time: match.time ?? "",
+          category: match.category ?? "",
+          event: {
+            date: eventDay.date,
+            location: eventDay.location || "",
+            broadcaster: eventDay.broadcaster || "",
+          },
+          player1: {
+            name: match.nomePL1 || "",
+            record: match.recordPL1 || "",
+            city: match.cittaPL1 || "",
+            nationality: match.nazionalitaPL1 || "",
+            age: match.etàPL1 || "",
+            weight: match.pesoPL1 || "",
+            height: match.altezzaPL1 || "",
+            photo: getFullUrl(match.fotoPL1),
+          },
+          player2: {
+            name: match.nomePL2 || "",
+            record: match.recordPL2 || "",
+            city: match.cittaPL2 || "",
+            nationality: match.nazionalitaPL2 || "",
+            age: match.etàPL2 || "",
+            weight: match.pesoPL2 || "",
+            height: match.altezzaPL2 || "",
+            photo: getFullUrl(match.fotoPL2),
+          },
+        }
+      })
+    })
+
+    return NextResponse.json(matchesData)
   } catch (error) {
     console.error("Failed to fetch matches:", error)
     return NextResponse.json({ error: "Failed to fetch matches" }, { status: 500 })
   }
 }
-

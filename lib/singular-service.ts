@@ -5,9 +5,50 @@ export type SingularData = Record<string, any>
 
 export const singularService = {
     /**
+     * Tests the connection to Singular.Live with the provided token
+     */
+    async testConnection(privateToken: string): Promise<{ success: boolean; message: string }> {
+        try {
+            if (!privateToken) {
+                return {
+                    success: false,
+                    message: "Token privato non fornito",
+                }
+            }
+
+            // Endpoint API di Singular.Live
+            const endpoint = `https://datastream.singular.live/datastreams/${privateToken}`
+
+            // Try a simple GET request to validate the token
+            const response = await fetch(endpoint, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            })
+
+            if (!response.ok) {
+                const errorText = await response.text()
+                throw new Error(`Errore di connessione: ${response.status} ${errorText}`)
+            }
+
+            return {
+                success: true,
+                message: "Connessione a Singular.Live riuscita",
+            }
+        } catch (error) {
+            console.error("Error testing connection to Singular.Live:", error)
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Errore sconosciuto",
+            }
+        }
+    },
+
+    /**
      * Invia dati a Singular.Live utilizzando il loro endpoint API
      */
-    async pushDataToSingular(data: SingularData): Promise<{ success: boolean; message: string }> {
+    async pushDataToSingular(data?: SingularData): Promise<{ success: boolean; message: string }> {
         try {
             // Ottieni la configurazione di Singular.Live
             const config = await configService.getSingularConfig()
@@ -19,11 +60,20 @@ export const singularService = {
                 }
             }
 
+            // If no data is provided, prepare it
+            const dataToSend = data || await this.prepareMatchesData()
+
+            if ('error' in dataToSend) {
+                return {
+                    success: false,
+                    message: dataToSend.error as string,
+                }
+            }
+
             // Endpoint API di Singular.Live
             const endpoint = `https://datastream.singular.live/datastreams/${config.privateToken}`
 
-            console.log("Sending data to Singular.Live:", JSON.stringify(data).substring(0, 200) + "...")
-            console.log("Endpoint:", endpoint)
+            console.log(`Sending data to Singular.Live (endpoint: ${endpoint})`)
 
             // Invia i dati a Singular.Live
             const response = await fetch(endpoint, {
@@ -31,12 +81,12 @@ export const singularService = {
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify(data),
+                body: JSON.stringify(dataToSend),
             })
 
             const responseText = await response.text()
             console.log("Response status:", response.status)
-            console.log("Response text:", responseText)
+            console.log("Response text:", responseText || "Empty response")
 
             if (!response.ok) {
                 throw new Error(`Errore nell'invio dei dati a Singular.Live: ${response.status} ${responseText}`)
@@ -79,7 +129,7 @@ export const singularService = {
             })
 
             if (!eventDays || eventDays.length === 0) {
-                return { error: "Nessun evento trovato" }
+                return { error: "Nessun evento trovato per oggi o date future" }
             }
 
             // Determina il base URL
@@ -109,13 +159,13 @@ export const singularService = {
                     const getFullUrl = (url: string | null | undefined) => {
                         if (!url) return ""
                         if (url.startsWith("http://") || url.startsWith("https://")) return url
-                        return `${baseUrl}${url}`
+                        return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`
                     }
 
                     matchesData[match.name] = {
                         id: match.id,
-                        time: match.time,
-                        category: match.category,
+                        time: match.time ?? "",
+                        category: match.category ?? "",
                         event: {
                             date: eventDay.date,
                             location: eventDay.location,
@@ -129,7 +179,7 @@ export const singularService = {
                             age: match.etàPL1 || "",
                             weight: match.pesoPL1 || "",
                             height: match.altezzaPL1 || "",
-                            photoPl1: getFullUrl(match.fotoPL1),
+                            photo: getFullUrl(match.fotoPL1),
                         },
                         player2: {
                             name: match.nomePL2 || "",
@@ -139,7 +189,7 @@ export const singularService = {
                             age: match.etàPL2 || "",
                             weight: match.pesoPL2 || "",
                             height: match.altezzaPL2 || "",
-                            photoPl2: getFullUrl(match.fotoPL2),
+                            photo: getFullUrl(match.fotoPL2),
                         },
                     }
                 })
@@ -152,4 +202,3 @@ export const singularService = {
         }
     },
 }
-

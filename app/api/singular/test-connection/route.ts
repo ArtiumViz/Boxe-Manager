@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server"
+import { singularService } from "@/lib/singular-service"
 
 export async function POST(request: Request) {
     try {
-        // Ottieni il token privato dalla richiesta
+        // Get private token from the request
         const body = await request.json()
         const { privateToken } = body
 
@@ -12,46 +13,17 @@ export async function POST(request: Request) {
                     success: false,
                     message: "Token privato mancante",
                 },
-                {
-                    status: 400,
-                },
+                { status: 400 }
             )
         }
 
-        // Endpoint API di Singular.Live per verificare la connessione
-        const endpoint = `https://datastream.singular.live/datastreams/${privateToken}`
+        // Test the connection to Singular.Live
+        const result = await singularService.testConnection(privateToken)
 
-        console.log("Testing connection to Singular.Live:", endpoint)
-
-        // Invia una richiesta GET per verificare se il token è valido
-        const response = await fetch(endpoint, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
-            },
+        // Return the result
+        return NextResponse.json(result, {
+            status: result.success ? 200 : 400
         })
-
-        console.log("Connection test response status:", response.status)
-
-        if (response.ok) {
-            return NextResponse.json({
-                success: true,
-                message: "Connessione a Singular.Live riuscita",
-            })
-        } else {
-            const errorText = await response.text()
-            console.error("Connection test error:", errorText)
-
-            return NextResponse.json(
-                {
-                    success: false,
-                    message: `Errore di connessione: ${response.status} ${errorText}`,
-                },
-                {
-                    status: 400,
-                },
-            )
-        }
     } catch (error) {
         console.error("Error testing connection to Singular.Live:", error)
         return NextResponse.json(
@@ -59,10 +31,7 @@ export async function POST(request: Request) {
                 success: false,
                 message: error instanceof Error ? error.message : "Errore sconosciuto",
             },
-            {
-                status: 500,
-            },
+            { status: 500 }
         )
     }
 }
-

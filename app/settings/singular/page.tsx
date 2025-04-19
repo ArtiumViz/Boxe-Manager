@@ -1,18 +1,15 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { toast } from "sonner"
-import { Clipboard, Copy, ExternalLink, RefreshCw, Clock, AlertTriangle } from "lucide-react"
+import { Clipboard, Copy, ExternalLink, RefreshCw, AlertCircle, CheckCircle } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { AlertCircle, CheckCircle } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
-import { Label } from "@/components/ui/label"
 
+// This needs to be a default export
 export default function SingularSettings() {
     const [publicToken, setPublicToken] = useState("")
     const [privateToken, setPrivateToken] = useState("")
@@ -24,13 +21,6 @@ export default function SingularSettings() {
     const [success, setSuccess] = useState<string | null>(null)
     const [testingConnection, setTestingConnection] = useState(false)
     const [connectionStatus, setConnectionStatus] = useState<"untested" | "success" | "error">("untested")
-
-    // Stato per l'invio automatico
-    const [autoSync, setAutoSync] = useState(false)
-    const [syncInterval, setSyncInterval] = useState("5")
-    const [lastSync, setLastSync] = useState<string | null>(null)
-    const [nextSync, setNextSync] = useState<string | null>(null)
-    const intervalRef = useRef<NodeJS.Timeout | null>(null)
 
     useEffect(() => {
         async function loadConfig() {
@@ -57,42 +47,41 @@ export default function SingularSettings() {
         loadConfig()
     }, [])
 
-    // Gestione dell'invio automatico
-    useEffect(() => {
-        // Pulisci l'intervallo esistente quando cambia lo stato
-        if (intervalRef.current) {
-            clearInterval(intervalRef.current)
-            intervalRef.current = null
-        }
+    async function testConnection() {
+        setTestingConnection(true)
+        setError(null)
 
-        // Se l'invio automatico è attivo e la connessione è verificata, imposta un nuovo intervallo
-        if (autoSync && connectionStatus === "success") {
-            const intervalMinutes = Number.parseInt(syncInterval, 10)
-            const intervalMs = intervalMinutes * 60 * 1000
+        try {
+            const response = await fetch("/api/singular/test-connection", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    privateToken,
+                }),
+            })
 
-            // Imposta il timestamp per il prossimo invio
-            const nextSyncTime = new Date(Date.now() + intervalMs)
-            setNextSync(nextSyncTime.toLocaleTimeString())
+            const data = await response.json()
 
-            intervalRef.current = setInterval(async () => {
-                await pushDataToSingular()
-
-                // Aggiorna i timestamp
-                setLastSync(new Date().toLocaleTimeString())
-                const nextSyncTime = new Date(Date.now() + intervalMs)
-                setNextSync(nextSyncTime.toLocaleTimeString())
-            }, intervalMs)
-        } else {
-            setNextSync(null)
-        }
-
-        // Pulizia quando il componente viene smontato
-        return () => {
-            if (intervalRef.current) {
-                clearInterval(intervalRef.current)
+            if (response.ok && data.success) {
+                setConnectionStatus("success")
+                setSuccess("Connessione a Singular.Live verificata con successo")
+                toast.success("Connessione a Singular.Live riuscita")
+            } else {
+                setConnectionStatus("error")
+                setError(data.message || "Errore durante il test della connessione")
+                toast.error("Impossibile connettersi a Singular.Live")
             }
+        } catch (error) {
+            setConnectionStatus("error")
+            console.error("Error testing connection:", error)
+            setError(error instanceof Error ? error.message : "Errore durante il test della connessione")
+            toast.error("Errore durante il test della connessione")
+        } finally {
+            setTestingConnection(false)
         }
-    }, [autoSync, syncInterval, connectionStatus])
+    }
 
     async function saveConfig() {
         setSaving(true)
@@ -121,47 +110,14 @@ export default function SingularSettings() {
 
             setSuccess("Configurazione salvata con successo")
             toast.success("Configurazione salvata con successo")
+
+            // Reset connection status after configuration changes
             setConnectionStatus("untested")
         } catch (error) {
             console.error("Error saving Singular.Live config:", error)
             toast.error("Impossibile salvare la configurazione")
         } finally {
             setSaving(false)
-        }
-    }
-
-    async function testConnection() {
-        setTestingConnection(true)
-        setError(null)
-
-        try {
-            const response = await fetch("/api/singular/test-connection", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    privateToken,
-                    streamId,
-                }),
-            })
-
-            const data = await response.json()
-
-            if (response.ok && data.success) {
-                setConnectionStatus("success")
-                toast.success("Connessione a Singular.Live riuscita")
-            } else {
-                setConnectionStatus("error")
-                setError(data.message || "Errore durante il test della connessione")
-                toast.error("Impossibile connettersi a Singular.Live")
-            }
-        } catch (error) {
-            setConnectionStatus("error")
-            console.error("Error testing connection:", error)
-            toast.error("Errore durante il test della connessione")
-        } finally {
-            setTestingConnection(false)
         }
     }
 
@@ -184,7 +140,6 @@ export default function SingularSettings() {
 
             setSuccess("Dati inviati con successo a Singular.Live")
             toast.success("Dati inviati con successo a Singular.Live")
-            setLastSync(new Date().toLocaleTimeString())
         } catch (error) {
             console.error("Error pushing data to Singular.Live:", error)
             toast.error("Impossibile inviare i dati a Singular.Live")
@@ -206,6 +161,7 @@ export default function SingularSettings() {
     const apiUrl = `${baseUrl}/api/streams/singular?token=${publicToken}`
     const apiUrlFormat2 = `${baseUrl}/api/streams/singular/format2?token=${publicToken}`
     const apiUrlJs = `${baseUrl}/api/streams/singular?token=${publicToken}&format=js`
+    const webhookUrl = `${baseUrl}/api/singular/webhook`
 
     return (
         <div className="container py-10">
@@ -300,7 +256,7 @@ export default function SingularSettings() {
                         <div className="pt-4">
                             <Button
                                 onClick={testConnection}
-                                disabled={testingConnection || !privateToken || !streamId}
+                                disabled={testingConnection || !privateToken}
                                 variant="outline"
                                 className="w-full"
                             >
@@ -326,11 +282,6 @@ export default function SingularSettings() {
                                     </AlertDescription>
                                 </Alert>
                             )}
-                            {!streamId && (
-                                <p className="text-xs text-amber-600 mt-1">
-                                    È necessario configurare l'ID Stream prima di poter verificare la connessione.
-                                </p>
-                            )}
                         </div>
                     </CardContent>
                     <CardFooter className="flex justify-between">
@@ -342,8 +293,6 @@ export default function SingularSettings() {
                         </Button>
                     </CardFooter>
                 </Card>
-
-
 
                 <Card>
                     <CardHeader>
@@ -376,70 +325,6 @@ export default function SingularSettings() {
                                     </>
                                 )}
                             </Button>
-                        </div>
-
-                        <div className="border-t pt-4">
-                            <h3 className="text-sm font-medium mb-4">Invio Automatico</h3>
-                            <div className="flex items-center justify-between mb-4">
-                                <div className="space-y-0.5">
-                                    <Label htmlFor="auto-sync">Sincronizzazione automatica</Label>
-                                    <p className="text-sm text-muted-foreground">Invia automaticamente i dati a intervalli regolari</p>
-                                </div>
-                                <Switch
-                                    id="auto-sync"
-                                    checked={autoSync}
-                                    onCheckedChange={setAutoSync}
-                                    disabled={connectionStatus !== "success"}
-                                />
-                            </div>
-
-                            {autoSync && (
-                                <>
-                                    <div className="flex items-center space-x-2 mb-4">
-                                        <Label htmlFor="sync-interval">Intervallo di sincronizzazione:</Label>
-                                        <Select
-                                            value={syncInterval}
-                                            onValueChange={setSyncInterval}
-                                            disabled={!autoSync || connectionStatus !== "success"}
-                                        >
-                                            <SelectTrigger className="w-32">
-                                                <SelectValue placeholder="Seleziona intervallo" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="1">1 minuto</SelectItem>
-                                                <SelectItem value="5">5 minuti</SelectItem>
-                                                <SelectItem value="10">10 minuti</SelectItem>
-                                                <SelectItem value="15">15 minuti</SelectItem>
-                                                <SelectItem value="30">30 minuti</SelectItem>
-                                                <SelectItem value="60">1 ora</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-
-                                    <div className="bg-muted p-3 rounded-md">
-                                        <div className="flex items-center text-sm">
-                                            <Clock className="h-4 w-4 mr-2" />
-                                            <span>
-                        {lastSync ? (
-                            <>
-                                Ultimo invio: <span className="font-medium">{lastSync}</span>
-                            </>
-                        ) : (
-                            "Nessun invio effettuato"
-                        )}
-                      </span>
-                                        </div>
-                                        {nextSync && (
-                                            <div className="flex items-center text-sm mt-1">
-                                                <Clock className="h-4 w-4 mr-2" />
-                                                <span>
-                          Prossimo invio: <span className="font-medium">{nextSync}</span>
-                        </span>
-                                            </div>
-                                        )}
-                                    </div>
-                                </>
-                            )}
 
                             {!privateToken && (
                                 <p className="text-xs text-amber-600 mt-2">
@@ -457,7 +342,9 @@ export default function SingularSettings() {
                 </Card>
 
                 <Tabs defaultValue="endpoints" className="w-full">
-
+                    <TabsList className="mb-4">
+                        <TabsTrigger value="endpoints">Endpoint JSON</TabsTrigger>
+                    </TabsList>
 
                     <TabsContent value="endpoints">
                         <Card>
@@ -532,8 +419,8 @@ export default function SingularSettings() {
                                 Per l'integrazione con Singular.Live, hai due opzioni:
                                 <ul className="list-disc list-inside ml-6 mt-2">
                                     <li>
-                                        <strong>Metodo Push (consigliato)</strong>: Invia manualmente i dati o imposta un intervallo di
-                                        sincronizzazione automatica
+                                        <strong>Metodo Push (consigliato)</strong>: Invia manualmente i dati utilizzando il
+                                        pulsante "Invia Dati a Singular.Live"
                                     </li>
                                     <li>
                                         <strong>Metodo Pull</strong>: Configura Singular.Live per recuperare i dati dagli endpoint JSON
@@ -556,7 +443,7 @@ var player1Photo = matchData.player1.photo;
 // Accesso ai dati dell'evento
 var eventDate = matchData.event.date;
 var eventLocation = matchData.event.location;`}
-              </pre>
+                            </pre>
                         </div>
                     </CardContent>
                 </Card>
@@ -564,4 +451,3 @@ var eventLocation = matchData.event.location;`}
         </div>
     )
 }
-
