@@ -1,7 +1,8 @@
 // lib/casparcg/commands.ts
 import { getCasparCGConnection } from './connection';
 // Aggiunta a lib/casparcg/commands.ts
-import { broadcastToClients } from '../websocket-server';
+const { broadcastToClients } = global;
+
 
 export async function playTemplate(templatePath: string, channel = 1, layer = 10, data: any = {}) {
     const caspar = getCasparCGConnection();

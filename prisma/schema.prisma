@@ -10,25 +10,29 @@ datasource db {
   url      = "file:./dev.db"
 }
 
+// Modello utente per l'autenticazione
 model User {
   id        String    @id @default(cuid())
-  name      String
+  name      String?
   email     String    @unique
   password  String
   isAdmin   Boolean   @default(false)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   sessions  Session[]
+  playRuns  PlayRun[] // Relazione con PlayRun
 }
 
+// Sessioni per la gestione dell'autenticazione
 model Session {
-  id        String   @id
+  id        String   @id @default(cuid())
   userId    String
-  expires   DateTime
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expires   DateTime
   createdAt DateTime @default(now())
 }
 
+// Giorni degli eventi
 model EventDay {
   id          String   @id @default(cuid())
   date        DateTime
@@ -39,64 +43,75 @@ model EventDay {
   updatedAt   DateTime @updatedAt
 }
 
+// Match di boxe
 model Match {
   id             String   @id @default(cuid())
-  name           String   @unique
+  name           String
+  time           String?
+  category       String?
   tipoGara       String
-  nomeCampionato String   @default("")
+  nomeCampionato String
+  // Pugile 1
   nomePL1        String
   recordPL1      String
   cittaPL1       String
   nazionalitaPL1 String
-  svgPL1         String
+  svgPL1         String?
   etàPL1         String
   pesoPL1        String
   altezzaPL1     String
-  fotoPL1        String   @default("")
+  recordWPL1     Int      @default(0)
+  recordLPL1     Int      @default(0)
+  recordDPL1     Int      @default(0)
+  fotoPL1        String?
+  // Pugile 2
   nomePL2        String
   recordPL2      String
   cittaPL2       String
   nazionalitaPL2 String
-  svgPL2         String
+  svgPL2         String?
   etàPL2         String
   pesoPL2        String
   altezzaPL2     String
-  fotoPL2        String   @default("")
+  recordWPL2     Int      @default(0)
+  recordLPL2     Int      @default(0)
+  recordDPL2     Int      @default(0)
+  fotoPL2        String?
+  // Relazione con EventDay
   eventDayId     String
   eventDay       EventDay @relation(fields: [eventDayId], references: [id], onDelete: Cascade)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 }
 
-
-model Config {
-  key   String @id
-  value Json
-}
-// Template grafico Loopic
+// Template grafici
 model GraphicTemplate {
-  id          String   @id @default(cuid())
-  name        String
-  description String?
+  id           String   @id @default(cuid())
+  name         String
+  description  String?
   templatePath String
-  definition  Json
-  category    String   @default("general")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  playruns    PlayRun[]
+  definition   Json
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
-// Log delle esecuzioni delle grafiche
+// Configurazioni dell'applicazione
+model Config {
+  key       String    @id
+  value     Json
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+// PlayRun model - per tracciare le esecuzioni delle grafiche
 model PlayRun {
   id            String   @id @default(cuid())
-  templateId    String
-  template      GraphicTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
-  data          Json
   userId        String
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   startedAt     DateTime @default(now())
   endedAt       DateTime?
-  channel       Int      @default(1)
-  layer         Int      @default(10)
-  status        String   @default("playing") // playing, stopped, error
+  templateId    String?
+  templateData  Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }

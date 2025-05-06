@@ -1,34 +1,39 @@
-import { Suspense } from "react"
-import { EventDayList } from "@/components/event-day-list"
-import { EventDayListSkeleton } from "@/components/event-day-list-skeleton"
-import { Button } from "@/components/ui/button"
-import Link from "next/link"
-import { PlusCircle } from "lucide-react"
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { PlusCircle } from "lucide-react";
+import { getEventDays } from "@/lib/event-days";
+// Importa correttamente il componente EventDayList
+import EventDayList from "@/components/event-day-list";
+// In alternativa, puoi usare l'importazione con nome:
+// import { EventDayList } from "@/components/event-day-list";
+import "./globals.css"
+export default async function Home() {
+  // Ottieni gli eventi dal database
+  const eventDays = await getEventDays();
 
-export default function Home() {
   return (
-    <main className="container mx-auto py-10 px-4 md:px-6">
-      <div className="flex flex-col gap-8">
-        <div className="flex items-center justify-between">
+      <main className="container py-6">
+        <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Boxing Match Management</h1>
-
+            <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+            <p className="text-muted-foreground">
+              Gestisci i tuoi eventi di boxe, match e grafiche in tempo reale
+            </p>
           </div>
-          <div className="flex gap-4">
-            <Button asChild>
-              <Link href="/event-days/new">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Aggiungi Giornata
-              </Link>
-            </Button>
-          </div>
+          <Button asChild>
+            <Link href="/events/new" className="flex items-center">
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Nuovo Evento
+            </Link>
+          </Button>
         </div>
 
-        <Suspense fallback={<EventDayListSkeleton />}>
-          <EventDayList />
-        </Suspense>
-      </div>
-    </main>
-  )
+        <div className="space-y-10">
+          <div>
+            <h2 className="text-xl font-semibold mb-4">Eventi Recenti</h2>
+            <EventDayList eventDays={eventDays} />
+          </div>
+        </div>
+      </main>
+  );
 }
-
