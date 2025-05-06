@@ -73,3 +73,30 @@ model Config {
   key   String @id
   value Json
 }
+// Template grafico Loopic
+model GraphicTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  templatePath String
+  definition  Json
+  category    String   @default("general")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  playruns    PlayRun[]
+}
+
+// Log delle esecuzioni delle grafiche
+model PlayRun {
+  id            String   @id @default(cuid())
+  templateId    String
+  template      GraphicTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  data          Json
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt     DateTime @default(now())
+  endedAt       DateTime?
+  channel       Int      @default(1)
+  layer         Int      @default(10)
+  status        String   @default("playing") // playing, stopped, error
+}
