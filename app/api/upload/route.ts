@@ -23,9 +23,11 @@ export async function POST(request: NextRequest) {
     // Create a URL-friendly version of the match name and player
     const safeMatchName = matchName.replace(/[^a-z0-9]/gi, "-").toLowerCase()
     const safePlayerName =
-      player === "PL1"
-        ? (formData.get("playerName") as string) || "player1"
-        : (formData.get("playerName") as string) || "player2"
+      player === "RedCorner"
+        ? (formData.get("playerName") as string) || "redcorner"
+        : player === "BlueCorner"
+        ? (formData.get("playerName") as string) || "bluecorner"
+        : (formData.get("playerName") as string) || "player"
 
     // Create directory if it doesn't exist
     const uploadDir = join(process.cwd(), "public", "uploads")

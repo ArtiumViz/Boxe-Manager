@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  password  String
+  isAdmin   Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  sessions  Session[]
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  expires   DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model EventDay {
+  id          String   @id @default(cuid())
+  date        DateTime
+  location    String
+  broadcaster String
+  matches     Match[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Match {
+  id             String   @id @default(cuid())
+  name           String   @unique
+  tipoGara       String
+  nomeCampionato String   @default("")
+  numeroRound    Int      @default(0)
+  durataRound    String   @default("")
+  // Red Corner (ex Pugile 1)
+  nomeRedCorner        String   @default("")
+  ringnameRedCorner    String   @default("")
+  recordRedCorner      String   @default("")
+  vittorieRedCorner    Int      @default(0)
+  sconfitteRedCorner   Int      @default(0)
+  pareggiRedCorner     Int      @default(0)
+  koRedCorner          Int      @default(0)
+  cittaRedCorner       String   @default("")
+  nazionalitaRedCorner String   @default("")
+  svgRedCorner         String   @default("")
+  etàRedCorner         String   @default("")
+  pesoRedCorner        String   @default("")
+  altezzaRedCorner     String   @default("")
+  guardiaRedCorner     String   @default("")
+  fotoRedCorner        String   @default("")
+  // Blue Corner (ex Pugile 2)
+  nomeBlueCorner        String   @default("")
+  ringnameBlueCorner    String   @default("")
+  recordBlueCorner      String   @default("")
+  vittorieBlueCorner    Int      @default(0)
+  sconfitteBlueCorner   Int      @default(0)
+  pareggiBlueCorner     Int      @default(0)
+  koBlueCorner          Int      @default(0)
+  cittaBlueCorner       String   @default("")
+  nazionalitaBlueCorner String   @default("")
+  svgBlueCorner         String   @default("")
+  etàBlueCorner         String   @default("")
+  pesoBlueCorner        String   @default("")
+  altezzaBlueCorner     String   @default("")
+  guardiaBlueCorner     String   @default("")
+  fotoBlueCorner        String   @default("")
+  eventDayId     String
+  eventDay       EventDay @relation(fields: [eventDayId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+
+model Config {
+  key   String @id
+  value Json
+}

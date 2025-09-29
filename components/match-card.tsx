@@ -72,34 +72,34 @@ export function MatchCard({ match }: MatchCardProps) {
               <div className="flex items-center gap-2">
                 <div className="relative h-5 w-5 overflow-hidden rounded-full">
                   <Image
-                      src={`https://flagcdn.com/w40/${match.nazionalitaPL1.substring(0, 2).toLowerCase()}.png`}
-                      alt={match.nazionalitaPL1}
+                      src={`https://flagcdn.com/w40/${match.nazionalitaRedCorner.substring(0, 2).toLowerCase()}.png`}
+                      alt={match.nazionalitaRedCorner}
                       fill
                       className="object-cover"
                   />
                 </div>
-                <span className="font-medium">{match.nomePL1}</span>
+                <span className="font-medium text-red-600">{match.nomeRedCorner}</span>
               </div>
-              <p className="text-xs text-muted-foreground">{match.recordPL1}</p>
+              <p className="text-xs text-muted-foreground">{match.recordRedCorner}</p>
               <p className="text-xs text-muted-foreground">
-                {match.cittaPL1}, {match.nazionalitaPL1}
+                {match.cittaRedCorner}, {match.nazionalitaRedCorner}
               </p>
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <div className="relative h-5 w-5 overflow-hidden rounded-full">
                   <Image
-                      src={`https://flagcdn.com/w40/${match.nazionalitaPL2.substring(0, 2).toLowerCase()}.png`}
-                      alt={match.nazionalitaPL2}
+                      src={`https://flagcdn.com/w40/${match.nazionalitaBlueCorner.substring(0, 2).toLowerCase()}.png`}
+                      alt={match.nazionalitaBlueCorner}
                       fill
                       className="object-cover"
                   />
                 </div>
-                <span className="font-medium">{match.nomePL2}</span>
+                <span className="font-medium text-blue-600">{match.nomeBlueCorner}</span>
               </div>
-              <p className="text-xs text-muted-foreground">{match.recordPL2}</p>
+              <p className="text-xs text-muted-foreground">{match.recordBlueCorner}</p>
               <p className="text-xs text-muted-foreground">
-                {match.cittaPL2}, {match.nazionalitaPL2}
+                {match.cittaBlueCorner}, {match.nazionalitaBlueCorner}
               </p>
             </div>
           </div>

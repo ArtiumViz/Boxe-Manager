@@ -44,24 +44,40 @@ model Match {
   name           String   @unique
   tipoGara       String
   nomeCampionato String   @default("")
-  nomePL1        String
-  recordPL1      String
-  cittaPL1       String
-  nazionalitaPL1 String
-  svgPL1         String
-  etàPL1         String
-  pesoPL1        String
-  altezzaPL1     String
-  fotoPL1        String   @default("")
-  nomePL2        String
-  recordPL2      String
-  cittaPL2       String
-  nazionalitaPL2 String
-  svgPL2         String
-  etàPL2         String
-  pesoPL2        String
-  altezzaPL2     String
-  fotoPL2        String   @default("")
+  numeroRound    Int      @default(0)
+  durataRound    String   @default("")
+  // Red Corner (ex Pugile 1)
+  nomeRedCorner        String   @default("")
+  ringnameRedCorner    String   @default("")
+  recordRedCorner      String   @default("")
+  vittorieRedCorner    Int      @default(0)
+  sconfitteRedCorner   Int      @default(0)
+  pareggiRedCorner     Int      @default(0)
+  koRedCorner          Int      @default(0)
+  cittaRedCorner       String   @default("")
+  nazionalitaRedCorner String   @default("")
+  svgRedCorner         String   @default("")
+  etàRedCorner         String   @default("")
+  pesoRedCorner        String   @default("")
+  altezzaRedCorner     String   @default("")
+  guardiaRedCorner     String   @default("")
+  fotoRedCorner        String   @default("")
+  // Blue Corner (ex Pugile 2)
+  nomeBlueCorner        String   @default("")
+  ringnameBlueCorner    String   @default("")
+  recordBlueCorner      String   @default("")
+  vittorieBlueCorner    Int      @default(0)
+  sconfitteBlueCorner   Int      @default(0)
+  pareggiBlueCorner     Int      @default(0)
+  koBlueCorner          Int      @default(0)
+  cittaBlueCorner       String   @default("")
+  nazionalitaBlueCorner String   @default("")
+  svgBlueCorner         String   @default("")
+  etàBlueCorner         String   @default("")
+  pesoBlueCorner        String   @default("")
+  altezzaBlueCorner     String   @default("")
+  guardiaBlueCorner     String   @default("")
+  fotoBlueCorner        String   @default("")
   eventDayId     String
   eventDay       EventDay @relation(fields: [eventDayId], references: [id], onDelete: Cascade)
   createdAt      DateTime @default(now())

@@ -27,49 +27,46 @@ const formSchema = z.object({
     name: z.string().min(1, "Il nome dell'incontro è obbligatorio"),
     tipoGara: z.string().min(1, "Il tipo di incontro è obbligatorio"),
     nomeCampionato: z.string().optional(),
-    nomePL1: z.string().min(1, "Il nome del pugile 1 è obbligatorio"),
-    recordWPL1: z.coerce.number().min(0, "Il numero di vittorie non può essere negativo"),
-    recordLPL1: z.coerce.number().min(0, "Il numero di sconfitte non può essere negativo"),
-    recordDPL1: z.coerce.number().min(0, "Il numero di pareggi non può essere negativo"),
-    cittaPL1: z.string().min(1, "La città del pugile 1 è obbligatoria"),
-    nazionalitaPL1: z.string().min(1, "La nazionalità del pugile 1 è obbligatoria"),
-    etàPL1: z.string().min(1, "L'età del pugile 1 è obbligatoria"),
-    pesoPL1: z.string().min(1, "Il peso del pugile 1 è obbligatoria"),
-    altezzaPL1: z.string().min(1, "L'altezza del pugile 1 è obbligatoria"),
-    fotoPL1: z.string().optional(),
-    nomePL2: z.string().min(1, "Il nome del pugile 2 è obbligatorio"),
-    recordWPL2: z.coerce.number().min(0, "Il numero di vittorie non può essere negativo"),
-    recordLPL2: z.coerce.number().min(0, "Il numero di sconfitte non può essere negativo"),
-    recordDPL2: z.coerce.number().min(0, "Il numero di pareggi non può essere negativo"),
-    cittaPL2: z.string().min(1, "La città del pugile 2 è obbligatoria"),
-    nazionalitaPL2: z.string().min(1, "La nazionalità del pugile 2 è obbligatoria"),
-    etàPL2: z.string().min(1, "L'età del pugile 2 è obbligatoria"),
-    pesoPL2: z.string().min(1, "Il peso del pugile 2 è obbligatoria"),
-    altezzaPL2: z.string().min(1, "L'altezza del pugile 2 è obbligatoria"),
-    fotoPL2: z.string().optional(),
+    numeroRound: z.coerce.number().min(1, "Il numero di round deve essere almeno 1"),
+    durataRound: z.string().min(1, "La durata del round è obbligatoria"),
+    // Red Corner (ex Pugile 1)
+    nomeRedCorner: z.string().min(1, "Il nome del Red Corner è obbligatorio"),
+    ringnameRedCorner: z.string().optional(),
+    vittorieRedCorner: z.coerce.number().min(0, "Il numero di vittorie non può essere negativo"),
+    sconfitteRedCorner: z.coerce.number().min(0, "Il numero di sconfitte non può essere negativo"),
+    pareggiRedCorner: z.coerce.number().min(0, "Il numero di pareggi non può essere negativo"),
+    koRedCorner: z.coerce.number().min(0, "Il numero di KO non può essere negativo"),
+    cittaRedCorner: z.string().min(1, "La città del Red Corner è obbligatoria"),
+    nazionalitaRedCorner: z.string().min(1, "La nazionalità del Red Corner è obbligatoria"),
+    etàRedCorner: z.string().min(1, "L'età del Red Corner è obbligatoria"),
+    pesoRedCorner: z.string().min(1, "Il peso del Red Corner è obbligatorio"),
+    altezzaRedCorner: z.string().min(1, "L'altezza del Red Corner è obbligatoria"),
+    guardiaRedCorner: z.string().optional(),
+    fotoRedCorner: z.string().optional(),
+    // Blue Corner (ex Pugile 2)
+    nomeBlueCorner: z.string().min(1, "Il nome del Blue Corner è obbligatorio"),
+    ringnameBlueCorner: z.string().optional(),
+    vittorieBlueCorner: z.coerce.number().min(0, "Il numero di vittorie non può essere negativo"),
+    sconfitteBlueCorner: z.coerce.number().min(0, "Il numero di sconfitte non può essere negativo"),
+    pareggiBlueCorner: z.coerce.number().min(0, "Il numero di pareggi non può essere negativo"),
+    koBlueCorner: z.coerce.number().min(0, "Il numero di KO non può essere negativo"),
+    cittaBlueCorner: z.string().min(1, "La città del Blue Corner è obbligatoria"),
+    nazionalitaBlueCorner: z.string().min(1, "La nazionalità del Blue Corner è obbligatoria"),
+    etàBlueCorner: z.string().min(1, "L'età del Blue Corner è obbligatoria"),
+    pesoBlueCorner: z.string().min(1, "Il peso del Blue Corner è obbligatorio"),
+    altezzaBlueCorner: z.string().min(1, "L'altezza del Blue Corner è obbligatoria"),
+    guardiaBlueCorner: z.string().optional(),
+    fotoBlueCorner: z.string().optional(),
 })
 
 export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps) {
     const router = useRouter()
     const [isLoading, setIsLoading] = useState(false)
     const [countries, setCountries] = useState<Country[]>([])
-    const [uploadingPL1, setUploadingPL1] = useState(false)
-    const [uploadingPL2, setUploadingPL2] = useState(false)
-    const [previewPL1, setPreviewPL1] = useState<string | null>(match?.fotoPL1 || null)
-    const [previewPL2, setPreviewPL2] = useState<string | null>(match?.fotoPL2 || null)
-
-    // Parse record string into W-L-D numbers
-    const parseRecord = (record: string) => {
-        const matches = record.match(/(\d+)W-(\d+)L-(\d+)D/)
-        if (matches) {
-            return {
-                wins: Number.parseInt(matches[1]),
-                losses: Number.parseInt(matches[2]),
-                draws: Number.parseInt(matches[3]),
-            }
-        }
-        return { wins: 0, losses: 0, draws: 0 }
-    }
+    const [uploadingRedCorner, setUploadingRedCorner] = useState(false)
+    const [uploadingBlueCorner, setUploadingBlueCorner] = useState(false)
+    const [previewRedCorner, setPreviewRedCorner] = useState<string | null>(match?.fotoRedCorner || null)
+    const [previewBlueCorner, setPreviewBlueCorner] = useState<string | null>(match?.fotoBlueCorner || null)
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -79,52 +76,72 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                 name: match.name,
                 tipoGara: match.tipoGara,
                 nomeCampionato: match.nomeCampionato,
-                nomePL1: match.nomePL1,
-                recordWPL1: parseRecord(match.recordPL1).wins,
-                recordLPL1: parseRecord(match.recordPL1).losses,
-                recordDPL1: parseRecord(match.recordPL1).draws,
-                cittaPL1: match.cittaPL1,
-                nazionalitaPL1: match.nazionalitaPL1,
-                etàPL1: match.etàPL1,
-                pesoPL1: match.pesoPL1,
-                altezzaPL1: match.altezzaPL1,
-                fotoPL1: match.fotoPL1 || "",
-                nomePL2: match.nomePL2,
-                recordWPL2: parseRecord(match.recordPL2).wins,
-                recordLPL2: parseRecord(match.recordPL2).losses,
-                recordDPL2: parseRecord(match.recordPL2).draws,
-                cittaPL2: match.cittaPL2,
-                nazionalitaPL2: match.nazionalitaPL2,
-                etàPL2: match.etàPL2,
-                pesoPL2: match.pesoPL2,
-                altezzaPL2: match.altezzaPL2,
-                fotoPL2: match.fotoPL2 || "",
+                numeroRound: match.numeroRound,
+                durataRound: match.durataRound,
+                // Red Corner
+                nomeRedCorner: match.nomeRedCorner,
+                ringnameRedCorner: match.ringnameRedCorner || "",
+                vittorieRedCorner: match.vittorieRedCorner,
+                sconfitteRedCorner: match.sconfitteRedCorner,
+                pareggiRedCorner: match.pareggiRedCorner,
+                koRedCorner: match.koRedCorner,
+                cittaRedCorner: match.cittaRedCorner,
+                nazionalitaRedCorner: match.nazionalitaRedCorner,
+                etàRedCorner: match.etàRedCorner,
+                pesoRedCorner: match.pesoRedCorner,
+                altezzaRedCorner: match.altezzaRedCorner,
+                guardiaRedCorner: match.guardiaRedCorner || "",
+                fotoRedCorner: match.fotoRedCorner || "",
+                // Blue Corner
+                nomeBlueCorner: match.nomeBlueCorner,
+                ringnameBlueCorner: match.ringnameBlueCorner || "",
+                vittorieBlueCorner: match.vittorieBlueCorner,
+                sconfitteBlueCorner: match.sconfitteBlueCorner,
+                pareggiBlueCorner: match.pareggiBlueCorner,
+                koBlueCorner: match.koBlueCorner,
+                cittaBlueCorner: match.cittaBlueCorner,
+                nazionalitaBlueCorner: match.nazionalitaBlueCorner,
+                etàBlueCorner: match.etàBlueCorner,
+                pesoBlueCorner: match.pesoBlueCorner,
+                altezzaBlueCorner: match.altezzaBlueCorner,
+                guardiaBlueCorner: match.guardiaBlueCorner || "",
+                fotoBlueCorner: match.fotoBlueCorner || "",
             }
             : {
                 eventDayId: eventDayId || "",
                 name: "",
                 tipoGara: "",
                 nomeCampionato: "",
-                nomePL1: "",
-                recordWPL1: 0,
-                recordLPL1: 0,
-                recordDPL1: 0,
-                cittaPL1: "",
-                nazionalitaPL1: "",
-                etàPL1: "",
-                pesoPL1: "",
-                altezzaPL1: "",
-                fotoPL1: "",
-                nomePL2: "",
-                recordWPL2: 0,
-                recordLPL2: 0,
-                recordDPL2: 0,
-                cittaPL2: "",
-                nazionalitaPL2: "",
-                etàPL2: "",
-                pesoPL2: "",
-                altezzaPL2: "",
-                fotoPL2: "",
+                numeroRound: 0,
+                durataRound: "",
+                // Red Corner
+                nomeRedCorner: "",
+                ringnameRedCorner: "",
+                vittorieRedCorner: 0,
+                sconfitteRedCorner: 0,
+                pareggiRedCorner: 0,
+                koRedCorner: 0,
+                cittaRedCorner: "",
+                nazionalitaRedCorner: "",
+                etàRedCorner: "",
+                pesoRedCorner: "",
+                altezzaRedCorner: "",
+                guardiaRedCorner: "",
+                fotoRedCorner: "",
+                // Blue Corner
+                nomeBlueCorner: "",
+                ringnameBlueCorner: "",
+                vittorieBlueCorner: 0,
+                sconfitteBlueCorner: 0,
+                pareggiBlueCorner: 0,
+                koBlueCorner: 0,
+                cittaBlueCorner: "",
+                nazionalitaBlueCorner: "",
+                etàBlueCorner: "",
+                pesoBlueCorner: "",
+                altezzaBlueCorner: "",
+                guardiaBlueCorner: "",
+                fotoBlueCorner: "",
             },
     })
 
@@ -133,11 +150,12 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
         async function fetchCountries() {
             try {
                 const response = await fetch("/api/countries")
-                const data = await response.json()
-                setCountries(data)
+                if (response.ok) {
+                    const data = await response.json()
+                    setCountries(data)
+                }
             } catch (error) {
-                console.error("Impossibile caricare i paesi:", error)
-                toast.error("Impossibile caricare i paesi")
+                console.error("Error fetching countries:", error)
             }
         }
 
@@ -146,20 +164,20 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
 
     // Update flag URLs when countries change
     useEffect(() => {
-        const watchNazionalitaPL1 = form.watch("nazionalitaPL1")
-        const watchNazionalitaPL2 = form.watch("nazionalitaPL2")
+        const watchNazionalitaRedCorner = form.watch("nazionalitaRedCorner")
+        const watchNazionalitaBlueCorner = form.watch("nazionalitaBlueCorner")
 
-        if (watchNazionalitaPL1 && countries.length > 0) {
-            const country = countries.find((c) => c.name === watchNazionalitaPL1)
+        if (watchNazionalitaRedCorner && countries.length > 0) {
+            const country = countries.find((c) => c.name === watchNazionalitaRedCorner)
             if (country) {
-                form.setValue("svgPL1", country.flag)
+                form.setValue("svgRedCorner", country.flag)
             }
         }
 
-        if (watchNazionalitaPL2 && countries.length > 0) {
-            const country = countries.find((c) => c.name === watchNazionalitaPL2)
+        if (watchNazionalitaBlueCorner && countries.length > 0) {
+            const country = countries.find((c) => c.name === watchNazionalitaBlueCorner)
             if (country) {
-                form.setValue("svgPL2", country.flag)
+                form.setValue("svgBlueCorner", country.flag)
             }
         }
     }, [countries, form])
@@ -171,8 +189,8 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
             // Format the record strings
             const formattedValues = {
                 ...values,
-                recordPL1: `${values.recordWPL1}W-${values.recordLPL1}L-${values.recordDPL1}D`,
-                recordPL2: `${values.recordWPL2}W-${values.recordLPL2}L-${values.recordDPL2}D`,
+                recordRedCorner: `${values.vittorieRedCorner}W-${values.sconfitteRedCorner}L-${values.pareggiRedCorner}D`,
+                recordBlueCorner: `${values.vittorieBlueCorner}W-${values.sconfitteBlueCorner}L-${values.pareggiBlueCorner}D`,
             }
 
             const endpoint = match ? `/api/matches/${match.id}` : "/api/matches"
@@ -201,19 +219,34 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
         }
     }
 
-    const handleFileUpload = async (file: File, player: "PL1" | "PL2") => {
+    const handleCancel = () => {
+        // Se stiamo modificando un match esistente, torna alla giornata
+        if (match?.eventDayId) {
+            router.push(`/event-days/${match.eventDayId}`)
+        }
+        // Se stiamo creando un nuovo match e abbiamo un eventDayId valido, torna alla giornata
+        else if (eventDayId && eventDays.some(ed => ed.id === eventDayId)) {
+            router.push(`/event-days/${eventDayId}`)
+        }
+        // Altrimenti torna alla homepage
+        else {
+            router.push("/")
+        }
+    }
+
+    const handleFileUpload = async (file: File, corner: "RedCorner" | "BlueCorner") => {
         if (!file) return
 
-        if (player === "PL1") {
-            setUploadingPL1(true)
+        if (corner === "RedCorner") {
+            setUploadingRedCorner(true)
         } else {
-            setUploadingPL2(true)
+            setUploadingBlueCorner(true)
         }
 
         try {
             const formData = new FormData()
             formData.append("file", file)
-            formData.append("player", player)
+            formData.append("player", corner)
 
             // Get the match name for the file path
             const matchName = form.getValues("name")
@@ -235,12 +268,12 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
 
             const data = await response.json()
 
-            if (player === "PL1") {
-                form.setValue("fotoPL1", data.url)
-                setPreviewPL1(data.url)
+            if (corner === "RedCorner") {
+                form.setValue("fotoRedCorner", data.url)
+                setPreviewRedCorner(data.url)
             } else {
-                form.setValue("fotoPL2", data.url)
-                setPreviewPL2(data.url)
+                form.setValue("fotoBlueCorner", data.url)
+                setPreviewBlueCorner(data.url)
             }
 
             toast.success("Immagine caricata con successo")
@@ -248,10 +281,10 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
             console.error("Errore durante il caricamento dell'immagine:", error)
             toast.error("Impossibile caricare l'immagine")
         } finally {
-            if (player === "PL1") {
-                setUploadingPL1(false)
+            if (corner === "RedCorner") {
+                setUploadingRedCorner(false)
             } else {
-                setUploadingPL2(false)
+                setUploadingBlueCorner(false)
             }
         }
     }
@@ -330,26 +363,70 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                     />
                 </div>
 
+                <div className="grid gap-6 md:grid-cols-2">
+                    <FormField
+                        control={form.control}
+                        name="numeroRound"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Numero di Round</FormLabel>
+                                <FormControl>
+                                    <Input type="number" min="1" placeholder="es. 6" {...field} />
+                                </FormControl>
+                                <FormDescription>Il numero di round previsti per l'incontro</FormDescription>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="durataRound"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Durata Round</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="es. 3 minuti" {...field} />
+                                </FormControl>
+                                <FormDescription>La durata di ogni round</FormDescription>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
+
                 <div className="space-y-6">
-                    <h3 className="text-lg font-medium">Dettagli Pugile 1</h3>
+                    <h3 className="text-lg font-medium text-red-600">Red Corner</h3>
                     <div className="grid gap-6 md:grid-cols-2">
                         <FormField
                             control={form.control}
-                            name="nomePL1"
+                            name="nomeRedCorner"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Nome</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Nome pugile 1" {...field} />
+                                        <Input placeholder="Nome Red Corner" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )}
                         />
-                        <div className="grid grid-cols-3 gap-4">
+                        <FormField
+                            control={form.control}
+                            name="ringnameRedCorner"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Ring Name (Opzionale)</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="Ring name Red Corner" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <div className="grid grid-cols-4 gap-4">
                             <FormField
                                 control={form.control}
-                                name="recordWPL1"
+                                name="vittorieRedCorner"
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Vittorie</FormLabel>
@@ -362,7 +439,7 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                             />
                             <FormField
                                 control={form.control}
-                                name="recordLPL1"
+                                name="sconfitteRedCorner"
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Sconfitte</FormLabel>
@@ -375,7 +452,7 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                             />
                             <FormField
                                 control={form.control}
-                                name="recordDPL1"
+                                name="pareggiRedCorner"
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Pareggi</FormLabel>
@@ -386,15 +463,28 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                                     </FormItem>
                                 )}
                             />
+                            <FormField
+                                control={form.control}
+                                name="koRedCorner"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>KO</FormLabel>
+                                        <FormControl>
+                                            <Input type="number" min="0" placeholder="0" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
                         </div>
                         <FormField
                             control={form.control}
-                            name="cittaPL1"
+                            name="cittaRedCorner"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Città</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Città pugile 1" {...field} />
+                                        <Input placeholder="Città Red Corner" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -402,20 +492,11 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                         />
                         <FormField
                             control={form.control}
-                            name="nazionalitaPL1"
+                            name="nazionalitaRedCorner"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Nazionalità</FormLabel>
-                                    <Select
-                                        onValueChange={(value) => {
-                                            field.onChange(value)
-                                            const country = countries.find((c) => c.name === value)
-                                            if (country) {
-                                                form.setValue("svgPL1", country.flag)
-                                            }
-                                        }}
-                                        defaultValue={field.value}
-                                    >
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                                         <FormControl>
                                             <SelectTrigger>
                                                 <SelectValue placeholder="Seleziona nazionalità" />
@@ -435,12 +516,12 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                         />
                         <FormField
                             control={form.control}
-                            name="etàPL1"
+                            name="etàRedCorner"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Età</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Età pugile 1" {...field} />
+                                        <Input placeholder="Età Red Corner" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -448,12 +529,12 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                         />
                         <FormField
                             control={form.control}
-                            name="pesoPL1"
+                            name="pesoRedCorner"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Peso</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="es. 080,500KG" {...field} />
+                                        <Input placeholder="Peso Red Corner" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -461,12 +542,12 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                         />
                         <FormField
                             control={form.control}
-                            name="altezzaPL1"
+                            name="altezzaRedCorner"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Altezza</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="es. 180,000cm" {...field} />
+                                        <Input placeholder="Altezza Red Corner" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -474,16 +555,29 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                         />
                         <FormField
                             control={form.control}
-                            name="fotoPL1"
+                            name="guardiaRedCorner"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Posizione di Guardia (Opzionale)</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="es. Orthodox, Southpaw" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="fotoRedCorner"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Foto</FormLabel>
                                     <div className="space-y-4">
-                                        {previewPL1 && (
+                                        {previewRedCorner && (
                                             <div className="relative h-40 w-40 overflow-hidden rounded-md border">
                                                 <Image
-                                                    src={previewPL1 || "/placeholder.svg"}
-                                                    alt="Foto pugile 1"
+                                                    src={previewRedCorner || "/placeholder.svg"}
+                                                    alt="Foto Red Corner"
                                                     fill
                                                     className="object-cover"
                                                 />
@@ -497,19 +591,19 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                                                 <Input
                                                     type="file"
                                                     accept="image/*"
-                                                    disabled={uploadingPL1}
+                                                    disabled={uploadingRedCorner}
                                                     onChange={(e) => {
                                                         if (e.target.files && e.target.files[0]) {
-                                                            handleFileUpload(e.target.files[0], "PL1")
+                                                            handleFileUpload(e.target.files[0], "RedCorner")
                                                         }
                                                     }}
                                                     className="max-w-xs"
                                                 />
-                                                {uploadingPL1 && <Loader2 className="h-4 w-4 animate-spin" />}
+                                                {uploadingRedCorner && <Loader2 className="h-4 w-4 animate-spin" />}
                                             </div>
                                         </div>
                                     </div>
-                                    <FormDescription>Carica una foto del pugile (opzionale)</FormDescription>
+                                    <FormDescription>Carica una foto del Red Corner (opzionale)</FormDescription>
                                     <FormMessage />
                                 </FormItem>
                             )}
@@ -518,25 +612,38 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                 </div>
 
                 <div className="space-y-6">
-                    <h3 className="text-lg font-medium">Dettagli Pugile 2</h3>
+                    <h3 className="text-lg font-medium text-blue-600">Blue Corner</h3>
                     <div className="grid gap-6 md:grid-cols-2">
                         <FormField
                             control={form.control}
-                            name="nomePL2"
+                            name="nomeBlueCorner"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Nome</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Nome pugile 2" {...field} />
+                                        <Input placeholder="Nome Blue Corner" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )}
                         />
-                        <div className="grid grid-cols-3 gap-4">
+                        <FormField
+                            control={form.control}
+                            name="ringnameBlueCorner"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Ring Name (Opzionale)</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="Ring name Blue Corner" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <div className="grid grid-cols-4 gap-4">
                             <FormField
                                 control={form.control}
-                                name="recordWPL2"
+                                name="vittorieBlueCorner"
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Vittorie</FormLabel>
@@ -549,7 +656,7 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                             />
                             <FormField
                                 control={form.control}
-                                name="recordLPL2"
+                                name="sconfitteBlueCorner"
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Sconfitte</FormLabel>
@@ -562,7 +669,7 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                             />
                             <FormField
                                 control={form.control}
-                                name="recordDPL2"
+                                name="pareggiBlueCorner"
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Pareggi</FormLabel>
@@ -573,15 +680,28 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                                     </FormItem>
                                 )}
                             />
+                            <FormField
+                                control={form.control}
+                                name="koBlueCorner"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>KO</FormLabel>
+                                        <FormControl>
+                                            <Input type="number" min="0" placeholder="0" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
                         </div>
                         <FormField
                             control={form.control}
-                            name="cittaPL2"
+                            name="cittaBlueCorner"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Città</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Città pugile 2" {...field} />
+                                        <Input placeholder="Città Blue Corner" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -589,20 +709,11 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                         />
                         <FormField
                             control={form.control}
-                            name="nazionalitaPL2"
+                            name="nazionalitaBlueCorner"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Nazionalità</FormLabel>
-                                    <Select
-                                        onValueChange={(value) => {
-                                            field.onChange(value)
-                                            const country = countries.find((c) => c.name === value)
-                                            if (country) {
-                                                form.setValue("svgPL2", country.flag)
-                                            }
-                                        }}
-                                        defaultValue={field.value}
-                                    >
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                                         <FormControl>
                                             <SelectTrigger>
                                                 <SelectValue placeholder="Seleziona nazionalità" />
@@ -622,12 +733,12 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                         />
                         <FormField
                             control={form.control}
-                            name="etàPL2"
+                            name="etàBlueCorner"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Età</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Età pugile 2" {...field} />
+                                        <Input placeholder="Età Blue Corner" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -635,12 +746,12 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                         />
                         <FormField
                             control={form.control}
-                            name="pesoPL2"
+                            name="pesoBlueCorner"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Peso</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="es. 080,500KG" {...field} />
+                                        <Input placeholder="Peso Blue Corner" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -648,12 +759,12 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                         />
                         <FormField
                             control={form.control}
-                            name="altezzaPL2"
+                            name="altezzaBlueCorner"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Altezza</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="es. 180,000cm" {...field} />
+                                        <Input placeholder="Altezza Blue Corner" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -661,16 +772,29 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                         />
                         <FormField
                             control={form.control}
-                            name="fotoPL2"
+                            name="guardiaBlueCorner"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Posizione di Guardia (Opzionale)</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="es. Orthodox, Southpaw" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="fotoBlueCorner"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Foto</FormLabel>
                                     <div className="space-y-4">
-                                        {previewPL2 && (
+                                        {previewBlueCorner && (
                                             <div className="relative h-40 w-40 overflow-hidden rounded-md border">
                                                 <Image
-                                                    src={previewPL2 || "/placeholder.svg"}
-                                                    alt="Foto pugile 2"
+                                                    src={previewBlueCorner || "/placeholder.svg"}
+                                                    alt="Foto Blue Corner"
                                                     fill
                                                     className="object-cover"
                                                 />
@@ -684,19 +808,19 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                                                 <Input
                                                     type="file"
                                                     accept="image/*"
-                                                    disabled={uploadingPL2}
+                                                    disabled={uploadingBlueCorner}
                                                     onChange={(e) => {
                                                         if (e.target.files && e.target.files[0]) {
-                                                            handleFileUpload(e.target.files[0], "PL2")
+                                                            handleFileUpload(e.target.files[0], "BlueCorner")
                                                         }
                                                     }}
                                                     className="max-w-xs"
                                                 />
-                                                {uploadingPL2 && <Loader2 className="h-4 w-4 animate-spin" />}
+                                                {uploadingBlueCorner && <Loader2 className="h-4 w-4 animate-spin" />}
                                             </div>
                                         </div>
                                     </div>
-                                    <FormDescription>Carica una foto del pugile (opzionale)</FormDescription>
+                                    <FormDescription>Carica una foto del Blue Corner (opzionale)</FormDescription>
                                     <FormMessage />
                                 </FormItem>
                             )}
@@ -708,7 +832,7 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
                     <Button
                         type="button"
                         variant="outline"
-                        onClick={() => router.push(`/event-days/${match?.eventDayId || eventDayId}`)}
+                        onClick={handleCancel}
                         disabled={isLoading}
                     >
                         Annulla
@@ -722,4 +846,3 @@ export function MatchForm({ match, eventDayId, eventDays = [] }: MatchFormProps)
         </Form>
     )
 }
-

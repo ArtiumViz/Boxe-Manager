@@ -9,8 +9,8 @@ export async function GET(request: Request, { params }: { params: { id: string }
       include: {
         matches: {
           select: {
-            nomePL1: true,
-            nomePL2: true,
+            nomeRedCorner: true,
+            nomeBlueCorner: true,
           },
         },
       },
@@ -36,8 +36,8 @@ export async function GET(request: Request, { params }: { params: { id: string }
           include: {
             matches: {
               select: {
-                nomePL1: true,
-                nomePL2: true,
+                nomeRedCorner: true,
+                nomeBlueCorner: true,
               },
             },
           },
@@ -53,8 +53,8 @@ export async function GET(request: Request, { params }: { params: { id: string }
     const playerNames = new Set<string>()
 
     eventDay.matches.forEach((match) => {
-      playerNames.add(match.nomePL1)
-      playerNames.add(match.nomePL2)
+      playerNames.add(match.nomeRedCorner)
+      playerNames.add(match.nomeBlueCorner)
     })
 
     // Format the players as requested

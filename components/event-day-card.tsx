@@ -20,22 +20,47 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { BroadcasterLogo } from "@/components/broadcaster-logo"
 
 interface Match {
   id: string
   name: string
   tipoGara: string
   nomeCampionato: string
-  nomePL1: string
-  recordPL1: string
-  cittaPL1: string
-  nazionalitaPL1: string
-  svgPL1: string
-  nomePL2: string
-  recordPL2: string
-  cittaPL2: string
-  nazionalitaPL2: string
-  svgPL2: string
+  numeroRound: number
+  durataRound: string
+  // Red Corner
+  nomeRedCorner: string
+  ringnameRedCorner: string
+  recordRedCorner: string
+  vittorieRedCorner: number
+  sconfitteRedCorner: number
+  pareggiRedCorner: number
+  koRedCorner: number
+  cittaRedCorner: string
+  nazionalitaRedCorner: string
+  svgRedCorner: string
+  etàRedCorner: string
+  pesoRedCorner: string
+  altezzaRedCorner: string
+  guardiaRedCorner: string
+  fotoRedCorner: string
+  // Blue Corner
+  nomeBlueCorner: string
+  ringnameBlueCorner: string
+  recordBlueCorner: string
+  vittorieBlueCorner: number
+  sconfitteBlueCorner: number
+  pareggiBlueCorner: number
+  koBlueCorner: number
+  cittaBlueCorner: string
+  nazionalitaBlueCorner: string
+  svgBlueCorner: string
+  etàBlueCorner: string
+  pesoBlueCorner: string
+  altezzaBlueCorner: string
+  guardiaBlueCorner: string
+  fotoBlueCorner: string
 }
 
 interface EventDay {
@@ -82,15 +107,11 @@ export function EventDayCard({ eventDay }: EventDayCardProps) {
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="relative h-12 w-12 overflow-hidden rounded-lg">
-                <Image
-                    src="/placeholder.svg?height=48&width=48"
-                    alt={eventDay.broadcaster}
-                    width={48}
-                    height={48}
-                    className="object-contain"
-                />
-              </div>
+              <BroadcasterLogo 
+                broadcasterName={eventDay.broadcaster} 
+                size="md"
+                className="rounded-lg overflow-hidden"
+              />
               <div>
                 <h3 className="font-semibold">{format(new Date(eventDay.date), "EEEE d MMMM yyyy", { locale: it })}</h3>
                 <p className="text-sm text-muted-foreground">{eventDay.location}</p>
@@ -148,34 +169,34 @@ export function EventDayCard({ eventDay }: EventDayCardProps) {
                             <div className="flex items-center gap-2">
                               <div className="relative h-5 w-5 overflow-hidden rounded-full">
                                 <Image
-                                    src={`https://flagcdn.com/w40/${match.nazionalitaPL1.substring(0, 2).toLowerCase()}.png`}
-                                    alt={match.nazionalitaPL1}
+                                    src={`https://flagcdn.com/w40/${match.nazionalitaRedCorner.substring(0, 2).toLowerCase()}.png`}
+                                    alt={match.nazionalitaRedCorner}
                                     fill
                                     className="object-cover"
                                 />
                               </div>
-                              <span className="font-medium">{match.nomePL1}</span>
+                              <span className="font-medium text-red-600">{match.nomeRedCorner}</span>
                             </div>
-                            <p className="text-xs text-muted-foreground">{match.recordPL1}</p>
+                            <p className="text-xs text-muted-foreground">{match.recordRedCorner}</p>
                             <p className="text-xs text-muted-foreground">
-                              {match.cittaPL1}, {match.nazionalitaPL1}
+                              {match.cittaRedCorner}, {match.nazionalitaRedCorner}
                             </p>
                           </div>
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
                               <div className="relative h-5 w-5 overflow-hidden rounded-full">
                                 <Image
-                                    src={`https://flagcdn.com/w40/${match.nazionalitaPL2.substring(0, 2).toLowerCase()}.png`}
-                                    alt={match.nazionalitaPL2}
+                                    src={`https://flagcdn.com/w40/${match.nazionalitaBlueCorner.substring(0, 2).toLowerCase()}.png`}
+                                    alt={match.nazionalitaBlueCorner}
                                     fill
                                     className="object-cover"
                                 />
                               </div>
-                              <span className="font-medium">{match.nomePL2}</span>
+                              <span className="font-medium text-blue-600">{match.nomeBlueCorner}</span>
                             </div>
-                            <p className="text-xs text-muted-foreground">{match.recordPL2}</p>
+                            <p className="text-xs text-muted-foreground">{match.recordBlueCorner}</p>
                             <p className="text-xs text-muted-foreground">
-                              {match.cittaPL2}, {match.nazionalitaPL2}
+                              {match.cittaBlueCorner}, {match.nazionalitaBlueCorner}
                             </p>
                           </div>
                         </div>

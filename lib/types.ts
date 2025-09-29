@@ -3,29 +3,41 @@ export interface Match {
   name: string
   tipoGara: string
   nomeCampionato: string
-  nomePL1: string
-  recordPL1: string
-  cittaPL1: string
-  nazionalitaPL1: string
-  svgPL1: string
-  etàPL1: string
-  pesoPL1: string
-  altezzaPL1: string
-  nomePL2: string
-  recordPL2: string
-  cittaPL2: string
-  nazionalitaPL2: string
-  svgPL2: string
-  etàPL2: string
-  pesoPL2: string
-  altezzaPL2: string
+  numeroRound: number
+  durataRound: string
+  // Red Corner (ex Pugile 1)
+  nomeRedCorner: string
+  ringnameRedCorner: string
+  recordRedCorner: string
+  vittorieRedCorner: number
+  sconfitteRedCorner: number
+  pareggiRedCorner: number
+  koRedCorner: number
+  cittaRedCorner: string
+  nazionalitaRedCorner: string
+  svgRedCorner: string
+  etàRedCorner: string
+  pesoRedCorner: string
+  altezzaRedCorner: string
+  guardiaRedCorner: string
+  fotoRedCorner: string
+  // Blue Corner (ex Pugile 2)
+  nomeBlueCorner: string
+  ringnameBlueCorner: string
+  recordBlueCorner: string
+  vittorieBlueCorner: number
+  sconfitteBlueCorner: number
+  pareggiBlueCorner: number
+  koBlueCorner: number
+  cittaBlueCorner: string
+  nazionalitaBlueCorner: string
+  svgBlueCorner: string
+  etàBlueCorner: string
+  pesoBlueCorner: string
+  altezzaBlueCorner: string
+  guardiaBlueCorner: string
+  fotoBlueCorner: string
   eventDayId: string
-  recordWPL1: number
-  recordLPL1: number
-  recordDPL1: number
-  recordWPL2: number
-  recordLPL2: number
-  recordDPL2: number
 }
 
 export interface EventDay {

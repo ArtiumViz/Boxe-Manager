@@ -5,8 +5,8 @@ export async function GET() {
   try {
     const matches = await db.match.findMany({
       select: {
-        nomePL1: true,
-        nomePL2: true,
+        nomeRedCorner: true,
+        nomeBlueCorner: true,
       },
     })
 
@@ -14,8 +14,8 @@ export async function GET() {
     const playerNames = new Set<string>()
 
     matches.forEach((match) => {
-      playerNames.add(match.nomePL1)
-      playerNames.add(match.nomePL2)
+      playerNames.add(match.nomeRedCorner)
+      playerNames.add(match.nomeBlueCorner)
     })
 
     // Format the players as requested

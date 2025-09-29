@@ -49,22 +49,38 @@ export function ExportMatches() {
       matchesObject[match.name] = {
         tipoGara: match.tipoGara,
         nomeCampionato: match.nomeCampionato,
-        nomePL1: match.nomePL1,
-        recordPL1: match.recordPL1,
-        cittaPL1: match.cittaPL1,
-        nazionalitaPL1: match.nazionalitaPL1,
-        svgPL1: match.svgPL1,
-        etàPL1: match.etàPL1,
-        pesoPL1: match.pesoPL1,
-        altezzaPL1: match.altezzaPL1,
-        nomePL2: match.nomePL2,
-        recordPL2: match.recordPL2,
-        cittaPL2: match.cittaPL2,
-        nazionalitaPL2: match.nazionalitaPL2,
-        svgPL2: match.svgPL2,
-        etàPL2: match.etàPL2,
-        pesoPL2: match.pesoPL2,
-        altezzaPL2: match.altezzaPL2,
+        numeroRound: match.numeroRound,
+        durataRound: match.durataRound,
+        // Red Corner
+        nomeRedCorner: match.nomeRedCorner,
+        ringnameRedCorner: match.ringnameRedCorner,
+        recordRedCorner: match.recordRedCorner,
+        vittorieRedCorner: match.vittorieRedCorner,
+        sconfitteRedCorner: match.sconfitteRedCorner,
+        pareggiRedCorner: match.pareggiRedCorner,
+        koRedCorner: match.koRedCorner,
+        cittaRedCorner: match.cittaRedCorner,
+        nazionalitaRedCorner: match.nazionalitaRedCorner,
+        svgRedCorner: match.svgRedCorner,
+        etàRedCorner: match.etàRedCorner,
+        pesoRedCorner: match.pesoRedCorner,
+        altezzaRedCorner: match.altezzaRedCorner,
+        guardiaRedCorner: match.guardiaRedCorner,
+        // Blue Corner
+        nomeBlueCorner: match.nomeBlueCorner,
+        ringnameBlueCorner: match.ringnameBlueCorner,
+        recordBlueCorner: match.recordBlueCorner,
+        vittorieBlueCorner: match.vittorieBlueCorner,
+        sconfitteBlueCorner: match.sconfitteBlueCorner,
+        pareggiBlueCorner: match.pareggiBlueCorner,
+        koBlueCorner: match.koBlueCorner,
+        cittaBlueCorner: match.cittaBlueCorner,
+        nazionalitaBlueCorner: match.nazionalitaBlueCorner,
+        svgBlueCorner: match.svgBlueCorner,
+        etàBlueCorner: match.etàBlueCorner,
+        pesoBlueCorner: match.pesoBlueCorner,
+        altezzaBlueCorner: match.altezzaBlueCorner,
+        guardiaBlueCorner: match.guardiaBlueCorner,
       }
     })
 
@@ -144,7 +160,7 @@ export function ExportMatches() {
             </CardHeader>
             <CardContent className="p-4 pt-2">
               <div className="text-sm text-muted-foreground">
-                {match.nomePL1} vs {match.nomePL2}
+                {match.nomeRedCorner} vs {match.nomeBlueCorner}
               </div>
             </CardContent>
           </Card>

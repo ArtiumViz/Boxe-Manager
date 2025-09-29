@@ -20,6 +20,7 @@ import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import { format } from "date-fns"
 import { it } from "date-fns/locale"
+import { BroadcasterLogo } from "@/components/broadcaster-logo"
 
 interface MatchDayCardProps {
   matchDay: MatchDay
@@ -63,10 +64,17 @@ export function MatchDayCard({ matchDay }: MatchDayCardProps) {
     <Card>
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-semibold">{format(new Date(matchDay.date), "EEEE d MMMM yyyy", { locale: it })}</h3>
-            <p className="text-sm text-muted-foreground">{matchDay.location}</p>
-            <p className="text-sm text-muted-foreground">Broadcaster: {matchDay.broadcaster}</p>
+          <div className="flex items-center gap-4">
+            <BroadcasterLogo 
+              broadcasterName={matchDay.broadcaster} 
+              size="md"
+              className="rounded-lg overflow-hidden"
+            />
+            <div>
+              <h3 className="font-semibold">{format(new Date(matchDay.date), "EEEE d MMMM yyyy", { locale: it })}</h3>
+              <p className="text-sm text-muted-foreground">{matchDay.location}</p>
+              <p className="text-sm text-muted-foreground">Broadcaster: {matchDay.broadcaster}</p>
+            </div>
           </div>
           <div className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
             {matchDay.matches.length} incontri

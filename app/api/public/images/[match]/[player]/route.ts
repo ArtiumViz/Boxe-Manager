@@ -18,10 +18,16 @@ export async function GET(request: NextRequest, { params }: { params: { match: s
 
     // Determine which player's photo to return
     let photoPath = null
-    if (player.toLowerCase() === "pl1" || player.toLowerCase() === matchData.nomePL1.toLowerCase()) {
-      photoPath = matchData.fotoPL1
-    } else if (player.toLowerCase() === "pl2" || player.toLowerCase() === matchData.nomePL2.toLowerCase()) {
-      photoPath = matchData.fotoPL2
+    if (player.toLowerCase() === "redcorner" || player.toLowerCase() === matchData.nomeRedCorner.toLowerCase()) {
+      photoPath = matchData.fotoRedCorner
+    } else if (player.toLowerCase() === "bluecorner" || player.toLowerCase() === matchData.nomeBlueCorner.toLowerCase()) {
+      photoPath = matchData.fotoBlueCorner
+    }
+    // Backward compatibility
+    else if (player.toLowerCase() === "pl1" || player.toLowerCase() === matchData.nomeRedCorner.toLowerCase()) {
+      photoPath = matchData.fotoRedCorner
+    } else if (player.toLowerCase() === "pl2" || player.toLowerCase() === matchData.nomeBlueCorner.toLowerCase()) {
+      photoPath = matchData.fotoBlueCorner
     }
 
     if (!photoPath) {

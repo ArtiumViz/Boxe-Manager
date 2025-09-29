@@ -12,6 +12,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import type { EventDay } from "@/lib/types"
+import { broadcasters } from "@/lib/broadcasters"
+import { BroadcasterSelectItem } from "@/components/broadcaster-select-item"
+import { BroadcasterSelectTrigger } from "@/components/broadcaster-select-trigger"
 
 const formSchema = z.object({
   date: z.string().min(1, "La data è obbligatoria"),
@@ -114,12 +117,17 @@ export function EventDayForm({ eventDay }: EventDayFormProps) {
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Seleziona broadcaster" />
+                    <SelectValue placeholder="Seleziona broadcaster">
+                      <BroadcasterSelectTrigger value={form.watch("broadcaster")} />
+                    </SelectValue>
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="DAZN">DAZN</SelectItem>
-                  <SelectItem value="Rai Sport HD">Rai Sport HD</SelectItem>
+                  {broadcasters.map((broadcaster) => (
+                    <SelectItem key={broadcaster.id} value={broadcaster.name}>
+                      <BroadcasterSelectItem broadcaster={broadcaster} />
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               <FormDescription>Host Broadcaster</FormDescription>

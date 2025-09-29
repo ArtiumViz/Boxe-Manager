@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { LogOut, Shield } from "lucide-react"
+import { LogOut, Shield, Monitor } from "lucide-react"
 import { useAuth } from "@/lib/auth"
 import { useState, useEffect } from "react"
 import { getCurrentUser } from "@/lib/auth"
@@ -34,6 +34,12 @@ export function Header({ isAuthenticated }: HeaderProps) {
             <Logo className="logo-svg text-primary" />
           </Link>
           <div className="flex items-center gap-4">
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/production-access">
+                <Monitor className="mr-2 h-4 w-4" />
+                Produzione
+              </Link>
+            </Button>
             {isAuthenticated && isAdmin && (
                 <Button variant="outline" size="sm" asChild>
                   <Link href="/admin">
