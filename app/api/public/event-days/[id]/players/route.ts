@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
+import { generateOneLineRecord } from "@/lib/record-utils"
 
 export async function GET(request: Request, { params }: { params: { id: string } }) {
   try {
@@ -11,6 +12,14 @@ export async function GET(request: Request, { params }: { params: { id: string }
           select: {
             nomeRedCorner: true,
             nomeBlueCorner: true,
+            vittorieRedCorner: true,
+            sconfitteRedCorner: true,
+            pareggiRedCorner: true,
+            koRedCorner: true,
+            vittorieBlueCorner: true,
+            sconfitteBlueCorner: true,
+            pareggiBlueCorner: true,
+            koBlueCorner: true,
           },
         },
       },
@@ -38,6 +47,14 @@ export async function GET(request: Request, { params }: { params: { id: string }
               select: {
                 nomeRedCorner: true,
                 nomeBlueCorner: true,
+                vittorieRedCorner: true,
+                sconfitteRedCorner: true,
+                pareggiRedCorner: true,
+                koRedCorner: true,
+                vittorieBlueCorner: true,
+                sconfitteBlueCorner: true,
+                pareggiBlueCorner: true,
+                koBlueCorner: true,
               },
             },
           },
@@ -49,18 +66,38 @@ export async function GET(request: Request, { params }: { params: { id: string }
       return NextResponse.json({ error: "Event day not found" }, { status: 404 })
     }
 
-    // Extract all player names and remove duplicates
-    const playerNames = new Set<string>()
+    // Extract all players with their records
+    const playerMap = new Map<string, { wins: number; losses: number; draws: number; ko: number }>()
 
     eventDay.matches.forEach((match) => {
-      playerNames.add(match.nomeRedCorner)
-      playerNames.add(match.nomeBlueCorner)
+      // Red Corner
+      if (match.nomeRedCorner) {
+        const existing = playerMap.get(match.nomeRedCorner) || { wins: 0, losses: 0, draws: 0, ko: 0 }
+        playerMap.set(match.nomeRedCorner, {
+          wins: existing.wins + (match.vittorieRedCorner || 0),
+          losses: existing.losses + (match.sconfitteRedCorner || 0),
+          draws: existing.draws + (match.pareggiRedCorner || 0),
+          ko: existing.ko + (match.koRedCorner || 0),
+        })
+      }
+
+      // Blue Corner
+      if (match.nomeBlueCorner) {
+        const existing = playerMap.get(match.nomeBlueCorner) || { wins: 0, losses: 0, draws: 0, ko: 0 }
+        playerMap.set(match.nomeBlueCorner, {
+          wins: existing.wins + (match.vittorieBlueCorner || 0),
+          losses: existing.losses + (match.sconfitteBlueCorner || 0),
+          draws: existing.draws + (match.pareggiBlueCorner || 0),
+          ko: existing.ko + (match.koBlueCorner || 0),
+        })
+      }
     })
 
     // Format the players as requested
-    const players = Array.from(playerNames).map((name) => ({
+    const players = Array.from(playerMap.entries()).map(([name, record]) => ({
       id: name,
       title: name,
+      oneLineRecord: generateOneLineRecord(record.wins, record.losses, record.draws, record.ko),
     }))
 
     // Sort players alphabetically

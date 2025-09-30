@@ -2,6 +2,15 @@ import { NextResponse } from "next/server"
 import { headers } from "next/headers"
 import { db } from "@/lib/db"
 import { configService } from "@/lib/config-service"
+import { generateOneLineRecord } from "@/lib/record-utils"
+
+// Helper function per gestire i placeholder
+const getPlaceholderValue = (value: string | number | null | undefined): string => {
+    if (value === null || value === undefined || value === "") {
+        return "-"
+    }
+    return String(value)
+}
 
 export async function GET(request: Request) {
     try {
@@ -63,67 +72,83 @@ export async function GET(request: Request) {
         const protocol = process.env.NODE_ENV === "production" ? "https" : "http"
         const baseUrl = `${protocol}://${host}`
 
-        // Formato alternativo: struttura gerarchica
-        const formattedData = {
-            events: eventDays.map((eventDay) => ({
-                id: eventDay.id,
-                date: eventDay.date,
-                location: eventDay.location,
-                broadcaster: eventDay.broadcaster,
-                matches: eventDay.matches.map((match) => ({
+        // Formato per data stream: struttura identica a format=singular + campi aggiuntivi
+        const matchesData: Record<string, any> = {}
+
+        eventDays.forEach((eventDay) => {
+            eventDay.matches.forEach((match) => {
+                matchesData[match.name] = {
+                    // Campi aggiuntivi richiesti
                     id: match.id,
                     name: match.name,
-                    time: match.time,
-                    category: match.category,
-                    redCorner: {
-                        name: match.nomeRedCorner || "",
-                        ringname: match.ringnameRedCorner || "",
-                        record: match.recordRedCorner || "",
-                        wins: match.vittorieRedCorner || 0,
-                        losses: match.sconfitteRedCorner || 0,
-                        draws: match.pareggiRedCorner || 0,
-                        ko: match.koRedCorner || 0,
-                        city: match.cittaRedCorner || "",
-                        nationality: match.nazionalitaRedCorner || "",
-                        age: match.etàRedCorner || "",
-                        weight: match.pesoRedCorner || "",
-                        height: match.altezzaRedCorner || "",
-                        guard: match.guardiaRedCorner || "",
-                        photo: match.fotoRedCorner ? `${baseUrl}/api/public/images/${match.name}/RedCorner` : "",
+                    time: getPlaceholderValue(match.time),
+                    category: getPlaceholderValue(match.category),
+                    event: {
+                        date: eventDay.date,
+                        location: getPlaceholderValue(eventDay.location),
+                        broadcaster: getPlaceholderValue(eventDay.broadcaster),
                     },
-                    blueCorner: {
-                        name: match.nomeBlueCorner || "",
-                        ringname: match.ringnameBlueCorner || "",
-                        record: match.recordBlueCorner || "",
-                        wins: match.vittorieBlueCorner || 0,
-                        losses: match.sconfitteBlueCorner || 0,
-                        draws: match.pareggiBlueCorner || 0,
-                        ko: match.koBlueCorner || 0,
-                        city: match.cittaBlueCorner || "",
-                        nationality: match.nazionalitaBlueCorner || "",
-                        age: match.etàBlueCorner || "",
-                        weight: match.pesoBlueCorner || "",
-                        height: match.altezzaBlueCorner || "",
-                        guard: match.guardiaBlueCorner || "",
-                        photo: match.fotoBlueCorner ? `${baseUrl}/api/public/images/${match.name}/BlueCorner` : "",
-                    },
-                })),
-            })),
-            metadata: {
-                source: "ArtiumViz Boxe",
-                version: "1.0",
-                timestamp: new Date().toISOString(),
-                count: {
-                    events: eventDays.length,
-                    matches: eventDays.reduce((total, day) => total + day.matches.length, 0),
-                },
-            },
-        }
+                    // Timestamp per forzare refresh
+                    _timestamp: new Date().toISOString(),
+                    // Struttura identica a format=singular
+                    tipoGara: getPlaceholderValue(match.tipoGara),
+                    nomeCampionato: getPlaceholderValue(match.nomeCampionato),
+                    numeroRound: match.numeroRound || 0,
+                    durataRound: getPlaceholderValue(match.durataRound),
+                    // Red Corner
+                    nomeRedCorner: getPlaceholderValue(match.nomeRedCorner),
+                    ringnameRedCorner: getPlaceholderValue(match.ringnameRedCorner),
+                    recordRedCorner: getPlaceholderValue(match.recordRedCorner),
+                    oneLineRecordRedCorner: getPlaceholderValue(generateOneLineRecord(
+                        match.vittorieRedCorner,
+                        match.sconfitteRedCorner,
+                        match.pareggiRedCorner,
+                        match.koRedCorner
+                    )),
+                    vittorieRedCorner: match.vittorieRedCorner || 0,
+                    sconfitteRedCorner: match.sconfitteRedCorner || 0,
+                    pareggiRedCorner: match.pareggiRedCorner || 0,
+                    koRedCorner: match.koRedCorner || 0,
+                    cittaRedCorner: getPlaceholderValue(match.cittaRedCorner),
+                    nazionalitaRedCorner: getPlaceholderValue(match.nazionalitaRedCorner),
+                    svgRedCorner: getPlaceholderValue(match.svgRedCorner),
+                    etàRedCorner: getPlaceholderValue(match.etàRedCorner),
+                    pesoRedCorner: getPlaceholderValue(match.pesoRedCorner),
+                    altezzaRedCorner: getPlaceholderValue(match.altezzaRedCorner),
+                    guardiaRedCorner: getPlaceholderValue(match.guardiaRedCorner),
+                    fotoRedCorner: getPlaceholderValue(match.fotoRedCorner),
+                    // Blue Corner
+                    nomeBlueCorner: getPlaceholderValue(match.nomeBlueCorner),
+                    ringnameBlueCorner: getPlaceholderValue(match.ringnameBlueCorner),
+                    recordBlueCorner: getPlaceholderValue(match.recordBlueCorner),
+                    oneLineRecordBlueCorner: getPlaceholderValue(generateOneLineRecord(
+                        match.vittorieBlueCorner,
+                        match.sconfitteBlueCorner,
+                        match.pareggiBlueCorner,
+                        match.koBlueCorner
+                    )),
+                    vittorieBlueCorner: match.vittorieBlueCorner || 0,
+                    sconfitteBlueCorner: match.sconfitteBlueCorner || 0,
+                    pareggiBlueCorner: match.pareggiBlueCorner || 0,
+                    koBlueCorner: match.koBlueCorner || 0,
+                    cittaBlueCorner: getPlaceholderValue(match.cittaBlueCorner),
+                    nazionalitaBlueCorner: getPlaceholderValue(match.nazionalitaBlueCorner),
+                    svgBlueCorner: getPlaceholderValue(match.svgBlueCorner),
+                    etàBlueCorner: getPlaceholderValue(match.etàBlueCorner),
+                    pesoBlueCorner: getPlaceholderValue(match.pesoBlueCorner),
+                    altezzaBlueCorner: getPlaceholderValue(match.altezzaBlueCorner),
+                    guardiaBlueCorner: getPlaceholderValue(match.guardiaBlueCorner),
+                    fotoBlueCorner: getPlaceholderValue(match.fotoBlueCorner),
+                }
+            })
+        })
 
-        // Restituisci i dati nel formato alternativo
-        return NextResponse.json(formattedData, {
+        // Restituisci i dati nel formato per data stream
+        return NextResponse.json(matchesData, {
             headers: {
-                "Cache-Control": "s-maxage=10, stale-while-revalidate=59",
+                "Cache-Control": "no-cache, no-store, must-revalidate",
+                "Pragma": "no-cache",
+                "Expires": "0",
                 "Access-Control-Allow-Origin": "*",
                 "Access-Control-Allow-Methods": "GET, OPTIONS",
             },

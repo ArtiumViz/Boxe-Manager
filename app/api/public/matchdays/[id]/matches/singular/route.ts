@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
+import { generateOneLineRecord } from "@/lib/record-utils"
 
 export async function GET(request: Request, { params }: { params: { id: string } }) {
   try {
@@ -27,6 +28,12 @@ export async function GET(request: Request, { params }: { params: { id: string }
         nomeRedCorner: match.nomeRedCorner,
         ringnameRedCorner: match.ringnameRedCorner,
         recordRedCorner: match.recordRedCorner,
+        oneLineRecordRedCorner: generateOneLineRecord(
+          match.vittorieRedCorner,
+          match.sconfitteRedCorner,
+          match.pareggiRedCorner,
+          match.koRedCorner
+        ),
         vittorieRedCorner: match.vittorieRedCorner,
         sconfitteRedCorner: match.sconfitteRedCorner,
         pareggiRedCorner: match.pareggiRedCorner,
@@ -42,6 +49,12 @@ export async function GET(request: Request, { params }: { params: { id: string }
         nomeBlueCorner: match.nomeBlueCorner,
         ringnameBlueCorner: match.ringnameBlueCorner,
         recordBlueCorner: match.recordBlueCorner,
+        oneLineRecordBlueCorner: generateOneLineRecord(
+          match.vittorieBlueCorner,
+          match.sconfitteBlueCorner,
+          match.pareggiBlueCorner,
+          match.koBlueCorner
+        ),
         vittorieBlueCorner: match.vittorieBlueCorner,
         sconfitteBlueCorner: match.sconfitteBlueCorner,
         pareggiBlueCorner: match.pareggiBlueCorner,

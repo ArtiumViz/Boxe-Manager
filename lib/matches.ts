@@ -1,5 +1,6 @@
 import type { Match } from "@/lib/types"
 import { db } from "@/lib/db"
+import { generateOneLineRecord } from "@/lib/record-utils"
 
 // Get all matches
 export async function getMatches(): Promise<Match[]> {
@@ -88,6 +89,12 @@ export function formatMatchForExport(matches: Match[]): string {
       nomeRedCorner: match.nomeRedCorner,
       ringnameRedCorner: match.ringnameRedCorner,
       recordRedCorner: match.recordRedCorner,
+      oneLineRecordRedCorner: generateOneLineRecord(
+        match.vittorieRedCorner,
+        match.sconfitteRedCorner,
+        match.pareggiRedCorner,
+        match.koRedCorner
+      ),
       vittorieRedCorner: match.vittorieRedCorner,
       sconfitteRedCorner: match.sconfitteRedCorner,
       pareggiRedCorner: match.pareggiRedCorner,
@@ -103,6 +110,12 @@ export function formatMatchForExport(matches: Match[]): string {
       nomeBlueCorner: match.nomeBlueCorner,
       ringnameBlueCorner: match.ringnameBlueCorner,
       recordBlueCorner: match.recordBlueCorner,
+      oneLineRecordBlueCorner: generateOneLineRecord(
+        match.vittorieBlueCorner,
+        match.sconfitteBlueCorner,
+        match.pareggiBlueCorner,
+        match.koBlueCorner
+      ),
       vittorieBlueCorner: match.vittorieBlueCorner,
       sconfitteBlueCorner: match.sconfitteBlueCorner,
       pareggiBlueCorner: match.pareggiBlueCorner,

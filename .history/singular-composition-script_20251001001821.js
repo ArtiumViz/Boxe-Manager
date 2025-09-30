@@ -1,0 +1,233 @@
+(function() {
+  return {
+    init: function(comp, context) {
+      console.log("Initialize Composition script " + comp.name);
+
+      /****************************************************************************/
+      // Inizializza data stream (metodo corretto per Singular.live)
+      let currentMatchData = null;
+
+      /****************************************************************************/
+      // Definisci widget references con controllo di esistenza
+      const getWidget = (name) => {
+        const widgets = comp.findWidget(name);
+        return widgets && widgets.length > 0 ? widgets[0] : null;
+      };
+
+      const widgets = {
+        championship: getWidget("Campionato"),
+        category: getWidget("Categoria"),
+        redCorner: getWidget("pugileRedCorner"),
+        blueCorner: getWidget("pugileBlueCorner"),
+        redAge: getWidget("VALUES_RED_age"),
+        blueAge: getWidget("VALUES_BLUE_age"),
+        redHeight: getWidget("VALUES_RED_height"),
+        blueHeight: getWidget("VALUES_BLUE_height"),
+        redWeight: getWidget("VALUES_RED_weight"),
+        blueWeight: getWidget("VALUES_BLUE_weight"),
+        redCountry: getWidget("VALUES_RED_country"),
+        blueCountry: getWidget("VALUES_BLUE_country"),
+        redRecord: getWidget("VALUES_RED_record"),
+        blueRecord: getWidget("VALUES_BLUE_record"),
+        redStance: getWidget("VALUES_RED_stance"),
+        blueStance: getWidget("VALUES_BLUE_stance")
+      };
+
+      // Log dei widget trovati
+      console.log("Widgets found:", Object.keys(widgets).filter(key => widgets[key] !== null));
+
+      /****************************************************************************/
+      // Funzione per aggiornare i widget con i dati del match
+      const updateWidgets = function(matchData) {
+        if (!matchData) {
+          console.log("No match data provided");
+          return;
+        }
+
+        console.log("Updating widgets with match data:", matchData);
+
+        try {
+          // Aggiorna informazioni match
+          if (widgets.championship) {
+            widgets.championship.setPayload({ text: matchData.nomeCampionato || "" });
+          }
+          if (widgets.category) {
+            widgets.category.setPayload({ text: matchData.tipoGara || "" });
+          }
+
+          // Aggiorna pugili
+          if (widgets.redCorner) {
+            widgets.redCorner.setPayload({ text: matchData.nomeRedCorner || "" });
+          }
+          if (widgets.blueCorner) {
+            widgets.blueCorner.setPayload({ text: matchData.nomeBlueCorner || "" });
+          }
+
+          // Aggiorna statistiche Red Corner
+          if (widgets.redAge) {
+            widgets.redAge.setPayload({ text: matchData.etàRedCorner || "" });
+          }
+          if (widgets.redHeight) {
+            widgets.redHeight.setPayload({ text: matchData.altezzaRedCorner || "" });
+          }
+          if (widgets.redWeight) {
+            widgets.redWeight.setPayload({ text: matchData.pesoRedCorner || "" });
+          }
+          if (widgets.redCountry) {
+            widgets.redCountry.setPayload({ text: matchData.nazionalitaRedCorner || "" });
+          }
+          if (widgets.redRecord) {
+            widgets.redRecord.setPayload({ text: matchData.oneLineRecordRedCorner || "" });
+          }
+          if (widgets.redStance) {
+            widgets.redStance.setPayload({ text: matchData.guardiaRedCorner || "" });
+          }
+
+          // Aggiorna statistiche Blue Corner
+          if (widgets.blueAge) {
+            widgets.blueAge.setPayload({ text: matchData.etàBlueCorner || "" });
+          }
+          if (widgets.blueHeight) {
+            widgets.blueHeight.setPayload({ text: matchData.altezzaBlueCorner || "" });
+          }
+          if (widgets.blueWeight) {
+            widgets.blueWeight.setPayload({ text: matchData.pesoBlueCorner || "" });
+          }
+          if (widgets.blueCountry) {
+            widgets.blueCountry.setPayload({ text: matchData.nazionalitaBlueCorner || "" });
+          }
+          if (widgets.blueRecord) {
+            widgets.blueRecord.setPayload({ text: matchData.oneLineRecordBlueCorner || "" });
+          }
+          if (widgets.blueStance) {
+            widgets.blueStance.setPayload({ text: matchData.guardiaBlueCorner || "" });
+          }
+
+          console.log("Widgets updated successfully");
+        } catch (error) {
+          console.error("Error updating widgets:", error);
+        }
+      };
+
+      /****************************************************************************/
+      // Funzione fallback per il sistema attuale (compatibilità)
+      const setGFX = function(garaId) {
+        console.log("Using fallback system for gara:", garaId);
+        
+        // Lookup table di fallback (mantieni la tua CompetitionsLookupTable qui se necessario)
+        const CompetitionsLookupTable = {
+          "Gara1": {
+            "tipoGara": "Pesi Super Gallo",
+            "nomeCampionato": "Titolo IBO International",
+            "numeroRound": 10,
+            "durataRound": "2",
+            "nomeRedCorner": "Alessio Lorusso",
+            "ringnameRedCorner": "",
+            "recordRedCorner": "29W-5L-2D",
+            "oneLineRecordRedCorner": "29-5-2 (1 KO)",
+            "vittorieRedCorner": 29,
+            "sconfitteRedCorner": 5,
+            "pareggiRedCorner": 2,
+            "koRedCorner": 10,
+            "cittaRedCorner": "Milano",
+            "nazionalitaRedCorner": "Italy",
+            "svgRedCorner": "https://flagcdn.com/w40/it.png",
+            "etàRedCorner": "30",
+            "pesoRedCorner": "80,10",
+            "altezzaRedCorner": "165",
+            "guardiaRedCorner": "",
+            "fotoRedCorner": "",
+            "nomeBlueCorner": "Mattia Occhinero",
+            "ringnameBlueCorner": "",
+            "recordBlueCorner": "13W-2L-1D",
+            "oneLineRecordBlueCorner": "13-2-1 (7 KO)",
+            "vittorieBlueCorner": 13,
+            "sconfitteBlueCorner": 2,
+            "pareggiBlueCorner": 1,
+            "koBlueCorner": 7,
+            "cittaBlueCorner": "Ancona",
+            "nazionalitaBlueCorner": "Italy",
+            "svgBlueCorner": "https://flagcdn.com/w40/it.png",
+            "etàBlueCorner": "28",
+            "pesoBlueCorner": "87,00",
+            "altezzaBlueCorner": "165",
+            "guardiaBlueCorner": "",
+            "fotoBlueCorner": ""
+          }
+        };
+
+        if (CompetitionsLookupTable[garaId]) {
+          updateWidgets(CompetitionsLookupTable[garaId]);
+        }
+      };
+
+      /****************************************************************************/
+      // Listener per data stream
+      dataStream.addListener('data_received', (event, data) => {
+        console.log("Data stream received:", data);
+        
+        // Se i dati contengono un matchId, cerca il match corrispondente
+        if (data.matchId && data.matches && data.matches[data.matchId]) {
+          currentMatchData = data.matches[data.matchId];
+          updateWidgets(currentMatchData);
+        }
+        // Se i dati sono un oggetto con match (formato attuale - STRUTTURA CORRETTA)
+        else if (data.Gara1 || Object.keys(data).some(key => key.startsWith('Gara'))) {
+          // Prendi il primo match disponibile
+          const matchKey = Object.keys(data).find(key => key.startsWith('Gara'));
+          if (matchKey) {
+            currentMatchData = data[matchKey];
+            console.log("Using match data from key:", matchKey);
+            updateWidgets(data[matchKey]);
+          }
+        }
+        // Se i dati sono direttamente i dati del match (formato originale)
+        else if (data.nomeRedCorner || data.redCorner) {
+          currentMatchData = data;
+          console.log("Using direct match data");
+          updateWidgets(data);
+        }
+        // Se i dati contengono un array di match, prendi il primo
+        else if (Array.isArray(data) && data.length > 0) {
+          currentMatchData = data[0];
+          console.log("Using first match from array");
+          updateWidgets(data[0]);
+        }
+        else {
+          console.log("Unknown data format received:", data);
+          console.log("Available keys:", Object.keys(data));
+        }
+      });
+
+      /****************************************************************************/
+      // Listener per payload changes (fallback)
+      comp.addListener('payload_changed', (event, msg, e) => {
+        if (msg.compositionId === comp.id) {
+          const payload = comp.getPayload2();
+          console.log("Payload changed:", payload);
+          
+          // Se non ci sono dati dal data stream, usa il sistema di fallback
+          if (!currentMatchData && payload["Gara"]) {
+            setGFX(payload["Gara"]);
+          }
+        }
+        e.stopPropagation();
+      });
+
+      /****************************************************************************/
+      // Inizializzazione
+      const payload = comp.getPayload2();
+      console.log("Initial payload:", payload);
+      
+      if (payload["Gara"]) {
+        setGFX(payload["Gara"]);
+      }
+
+      /****************************************************************************/
+    },
+
+    close: function(comp, context) {
+      console.log("Close Composition script " + comp.name);
+    }
+  };
+})();

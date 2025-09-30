@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
+import { generateOneLineRecord } from "@/lib/record-utils"
 
 export const dynamic = 'force-dynamic';
 
@@ -75,6 +76,12 @@ export async function GET(request: Request) {
             name: match.nomeRedCorner || "",
             ringname: match.ringnameRedCorner || "",
             record: match.recordRedCorner || "",
+            oneLineRecord: generateOneLineRecord(
+              match.vittorieRedCorner,
+              match.sconfitteRedCorner,
+              match.pareggiRedCorner,
+              match.koRedCorner
+            ),
             wins: match.vittorieRedCorner || 0,
             losses: match.sconfitteRedCorner || 0,
             draws: match.pareggiRedCorner || 0,
@@ -91,6 +98,12 @@ export async function GET(request: Request) {
             name: match.nomeBlueCorner || "",
             ringname: match.ringnameBlueCorner || "",
             record: match.recordBlueCorner || "",
+            oneLineRecord: generateOneLineRecord(
+              match.vittorieBlueCorner,
+              match.sconfitteBlueCorner,
+              match.pareggiBlueCorner,
+              match.koBlueCorner
+            ),
             wins: match.vittorieBlueCorner || 0,
             losses: match.sconfitteBlueCorner || 0,
             draws: match.pareggiBlueCorner || 0,
