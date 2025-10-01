@@ -26,3 +26,20 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /artiumviz-boxe.tar.gz
+
+# prisma
+/prisma/dev.db
+/prisma/dev.db.backup
+
+# deployment files
+deploy-guide.md
+deploy-options.md
+deploy.sh
+setup-vps.sh
+
+# history files
+.history/
+
+# config files for deployment
+vercel.json
+env.example
